@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <title>Megacine Malaysia — Cinema Admin Portal</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -22,6 +25,7 @@
     <!-- Auth Gate -->
     <section id="authSection" class="card auth-card">
       <div class="auth-header">
+        <span class="eyebrow-tag">ACCESS // ADMIN PORTAL</span>
         <h2>Admin Sign In</h2>
         <p class="auth-subtitle">
           Sign in with your Supabase account. Requires <strong>CINEMA_ADMIN</strong> or <strong>PLATFORM_ADMIN</strong> role.
@@ -58,6 +62,7 @@
         <div class="card">
           <div class="card-header-flex">
             <div>
+              <span class="eyebrow-tag">CATALOG // STUDIO</span>
               <h3>Create New Movie</h3>
               <p class="section-desc">Add movies to the catalog or use AI auto-fill to populate metadata.</p>
             </div>
@@ -96,7 +101,10 @@
         </div>
         <div class="card">
           <div class="card-header-flex">
-            <h3>Movie Catalog</h3>
+            <div>
+              <span class="eyebrow-tag">INVENTORY // RELEASES</span>
+              <h3>Movie Catalog</h3>
+            </div>
             <span class="badge badge-gray" id="movieCountBadge">0 movies</span>
           </div>
           <div class="table-wrap">
@@ -124,6 +132,7 @@
         <div class="card">
           <div class="card-header-flex">
             <div>
+              <span class="eyebrow-tag">VENUES // AUDITORIUMS</span>
               <h3>Create Auditorium & Batch-Generate Seats</h3>
               <p class="section-desc">Configure screening halls and automatically generate seat grids with VIP row mapping.</p>
             </div>
@@ -141,7 +150,10 @@
         </div>
         <div class="card">
           <div class="card-header-flex">
-            <h3>Cinemas & Configured Halls</h3>
+            <div>
+              <span class="eyebrow-tag">NETWORK // HALLS</span>
+              <h3>Cinemas & Configured Halls</h3>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -165,6 +177,7 @@
         <div class="card">
           <div class="card-header-flex">
             <div>
+              <span class="eyebrow-tag">SCHEDULE // STAGE MATRIX</span>
               <h3>Schedule Showtime</h3>
               <p class="section-desc">Publish showtimes with automatic overlap prevention and seat inventory generation.</p>
             </div>
@@ -182,7 +195,10 @@
         </div>
         <div class="card">
           <div class="card-header-flex">
-            <h3>Scheduled Showtimes</h3>
+            <div>
+              <span class="eyebrow-tag">TIMETABLE // LIVE</span>
+              <h3>Scheduled Showtimes</h3>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -209,6 +225,7 @@
         <div class="card">
           <div class="card-header-flex" style="margin-bottom:16px;">
             <div>
+              <span class="eyebrow-tag">FINANCE // ORDER LEDGER</span>
               <h3>Cinema-Scoped Orders</h3>
               <p class="section-desc">Audit financial transactions, booking holds, and order lifecycle statuses.</p>
             </div>
@@ -249,7 +266,10 @@
   <div id="seatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seatModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="seatModalTitle" style="margin:0;">Live Seat Map</h3>
+        <div>
+          <span class="eyebrow-tag">STAGE // LIVE SEAT MATRIX</span>
+          <h3 id="seatModalTitle" style="margin:0;">Live Seat Map</h3>
+        </div>
         <button id="closeSeatModal" class="btn btn-secondary btn-sm">Close</button>
       </div>
       <div class="screen-stage-wrapper">
@@ -269,7 +289,10 @@
   <!-- Edit Movie Dialog -->
   <dialog id="editMovieDialog" class="edit-dialog" aria-labelledby="editMovieDialogTitle">
     <div class="edit-dialog-header">
-      <h3 id="editMovieDialogTitle">Edit Movie</h3>
+      <div>
+        <span class="eyebrow-tag">CATALOG // EDIT ENTRY</span>
+        <h3 id="editMovieDialogTitle">Edit Movie</h3>
+      </div>
       <button type="button" id="closeEditMovieBtn" class="btn btn-secondary btn-sm" aria-label="Close edit movie dialog">Close</button>
     </div>
     <div class="edit-dialog-body">
@@ -333,7 +356,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
