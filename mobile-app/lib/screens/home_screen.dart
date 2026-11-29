@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:ui';
+import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -72,16 +73,11 @@ class _HomeScreenState extends State<HomeScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               child: Text(
-                'CHANGE LOCATION',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppTheme.inkMuted,
-                ),
+                'CHANGE // LOCATION',
+                style: AppTheme.eyebrow(),
               ),
             ),
             ...cities.map((city) {
@@ -246,11 +242,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _tabIndex == 0 ? _buildHomeTab() : _buildSettingsTab(),
       floatingActionButton: _tabIndex == 0
           ? FloatingActionButton.extended(
-              backgroundColor: AppTheme.crimson,
-              foregroundColor: Colors.white,
-              elevation: 2,
+              backgroundColor: AppTheme.emerald,
+              foregroundColor: AppTheme.obsidianInk,
+              elevation: 0,
               icon: const Icon(Icons.auto_awesome),
-              label: const Text('AI Concierge'),
+              label: const Text('AI Concierge', style: TextStyle(fontWeight: FontWeight.w700)),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => AiAssistantScreen(
@@ -261,21 +257,31 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             )
           : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() { _tabIndex = idx; }),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppTheme.borderGlass, width: 1)),
+            ),
+            child: NavigationBar(
+              selectedIndex: _tabIndex,
+              onDestinationSelected: (idx) => setState(() { _tabIndex = idx; }),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings),
+                  label: 'Settings',
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -322,13 +328,20 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    _recs!.preferredGenres.isEmpty
-                        ? '✨ Featured For You'
-                        : '🎯 Recommended (${_recs!.preferredGenres.take(2).join(", ")})',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('CURATED // FOR YOU', style: AppTheme.eyebrow(color: AppTheme.emerald)),
+                      const SizedBox(height: 2),
+                      Text(
+                        _recs!.preferredGenres.isEmpty
+                            ? 'Featured For You'
+                            : 'Recommended (${_recs!.preferredGenres.take(2).join(", ")})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
+                      ),
+                    ],
                   ),
                 ),
                 FilterChip(
@@ -439,9 +452,16 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                _bookmarkedOnly ? 'Bookmarked Films' : 'Now Showing',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('PROGRAM // NOW SHOWING', style: AppTheme.eyebrow()),
+                  const SizedBox(height: 2),
+                  Text(
+                    _bookmarkedOnly ? 'Bookmarked Films' : 'Now Showing',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
+                  ),
+                ],
               ),
               if (!_bookmarkedOnly && _recs?.movies.isEmpty == true)
                 FilterChip(

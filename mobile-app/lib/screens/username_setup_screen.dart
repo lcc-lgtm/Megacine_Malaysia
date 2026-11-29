@@ -66,14 +66,20 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: AppTheme.amberTint,
+                            color: AppTheme.emeraldTint,
                             borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                            border: Border.all(color: AppTheme.border),
+                            border: Border.all(color: AppTheme.emeraldBorder),
                           ),
-                          child: const Icon(Icons.badge_outlined, size: 28, color: AppTheme.amber),
+                          child: const Icon(Icons.badge_outlined, size: 28, color: AppTheme.emerald),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                      Text(
+                        'IDENTITY // SETUP',
+                        textAlign: TextAlign.center,
+                        style: AppTheme.eyebrow(color: AppTheme.emerald),
+                      ),
+                      const SizedBox(height: 6),
                       const Text(
                         'Choose Your Username',
                         textAlign: TextAlign.center,
@@ -97,7 +103,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
                         alignment: WrapAlignment.center,
                         children: [
                           ActionChip(
-                            avatar: const Icon(Icons.auto_awesome, size: 16, color: AppTheme.crimson),
+                            avatar: const Icon(Icons.auto_awesome, size: 16, color: AppTheme.emerald),
                             label: Text(
                               'Use recommended: $_suggested',
                               maxLines: 1,
@@ -122,7 +128,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
                             ? const SizedBox(
                                 height: 18,
                                 width: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk),
                               )
                             : const Text('Continue to Megacine'),
                       ),

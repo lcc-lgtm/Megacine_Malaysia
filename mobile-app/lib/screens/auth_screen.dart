@@ -102,7 +102,10 @@ class _AuthScreenState extends State<AuthScreen> {
   void _showErr(String msg) {
     setState(() { _errorText = msg; });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppTheme.crimson),
+      SnackBar(
+        content: Text(msg, style: const TextStyle(color: AppTheme.obsidianInk, fontWeight: FontWeight.w600)),
+        backgroundColor: AppTheme.coral,
+      ),
     );
   }
 
@@ -130,14 +133,20 @@ class _AuthScreenState extends State<AuthScreen> {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: AppTheme.crimsonTint,
+                            color: AppTheme.emeraldTint,
                             borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                            border: Border.all(color: AppTheme.border),
+                            border: Border.all(color: AppTheme.emeraldBorder),
                           ),
-                          child: const Icon(Icons.local_movies_outlined, size: 28, color: AppTheme.crimson),
+                          child: const Icon(Icons.local_movies_outlined, size: 28, color: AppTheme.emerald),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                      Text(
+                        'ACCESS // PORTAL',
+                        textAlign: TextAlign.center,
+                        style: AppTheme.eyebrow(color: AppTheme.emerald),
+                      ),
+                      const SizedBox(height: 6),
                       const Text(
                         'Megacine Malaysia',
                         textAlign: TextAlign.center,
@@ -169,14 +178,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: 18),
                       if (_recentEmails.isNotEmpty && !_isSignUp) ...[
-                        const Text(
-                          'QUICK SWITCH ACCOUNT',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.6,
-                            color: AppTheme.inkMuted,
-                          ),
+                        Text(
+                          'QUICK SWITCH // ACCOUNT',
+                          style: AppTheme.eyebrow(),
                         ),
                         const SizedBox(height: 8),
                         Wrap(
@@ -275,13 +279,13 @@ class _AuthScreenState extends State<AuthScreen> {
                           padding: const EdgeInsets.all(12),
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: AppTheme.crimsonTint,
+                            color: AppTheme.coralTint,
                             borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                            border: Border.all(color: AppTheme.crimson),
+                            border: Border.all(color: AppTheme.coral),
                           ),
                           child: SelectableText(
                             _errorText!,
-                            style: const TextStyle(color: AppTheme.crimsonPressed, fontSize: 12),
+                            style: const TextStyle(color: AppTheme.coral, fontSize: 12),
                           ),
                         ),
                       ],
@@ -292,7 +296,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ? const SizedBox(
                                 height: 18,
                                 width: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk),
                               )
                             : Text(_isSignUp ? 'Create Account' : 'Sign In'),
                       ),

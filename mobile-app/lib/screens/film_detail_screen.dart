@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:ui';
+import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -164,14 +165,9 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'SYNOPSIS',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppTheme.inkMuted,
-                      ),
+                    Text(
+                      'FILM // SYNOPSIS',
+                      style: AppTheme.eyebrow(),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -186,15 +182,30 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.event_seat_outlined),
-              label: const Text('View Screenings & Book Seats'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: m)),
+            const SizedBox(height: 80),
+          ],
+        ),
+      ),
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            decoration: const BoxDecoration(
+              color: AppTheme.glassSurface,
+              border: Border(top: BorderSide(color: AppTheme.borderGlass, width: 1)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.event_seat_outlined),
+                label: const Text('View Screenings & Book Seats'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: m)),
+                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -6,10 +6,10 @@ import 'theme/app_theme.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle.light.copyWith(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF121110),
+      systemNavigationBarColor: AppTheme.canvas,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );

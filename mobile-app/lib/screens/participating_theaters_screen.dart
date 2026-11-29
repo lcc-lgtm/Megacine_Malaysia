@@ -46,10 +46,13 @@ class ParticipatingTheatersScreen extends StatelessWidget {
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: cinemas.length,
+            itemCount: cinemas.length + 1,
             separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (_, i) {
-              final c = cinemas[i];
+              if (i == 0) {
+                return Text('VENUES // NETWORK', style: AppTheme.eyebrow(color: AppTheme.emerald));
+              }
+              final c = cinemas[i - 1];
               final halls = c.auditoriums
                   .map((a) => '${a.name} (${a.totalRows}×${a.totalCols})')
                   .join(' • ');

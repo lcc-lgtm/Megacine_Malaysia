@@ -46,14 +46,14 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
       backgroundColor: AppTheme.darkStage,
       appBar: AppBar(
         backgroundColor: AppTheme.darkStage,
-        foregroundColor: AppTheme.canvas,
+        foregroundColor: AppTheme.inkPrimary,
         surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: AppTheme.canvas),
+        iconTheme: const IconThemeData(color: AppTheme.inkPrimary),
         title: Text(
           '${widget.title} — Trailer',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppTheme.canvas, fontSize: 17, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AppTheme.inkPrimary, fontSize: 17, fontWeight: FontWeight.w700),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -82,7 +82,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF222120),
+                        color: AppTheme.surface,
                         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                         border: Border.all(color: AppTheme.darkStageBorder),
                       ),
@@ -112,7 +112,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.canvas,
+                              color: AppTheme.inkPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -125,11 +125,6 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                           ElevatedButton.icon(
                             icon: const Icon(Icons.play_arrow),
                             label: const Text('Play Trailer on YouTube'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.crimson,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                            ),
                             onPressed: () => launchUrl(
                               Uri.parse(widget.trailerUrl),
                               mode: LaunchMode.externalApplication,
