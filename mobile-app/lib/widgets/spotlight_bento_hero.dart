@@ -157,7 +157,7 @@ class SpotlightBentoHero extends StatelessWidget {
                           onPressed: onBookTap,
                           style: AppTheme.emeraldPrimaryButtonStyle,
                           icon: const Icon(Icons.confirmation_number_outlined, size: 16, color: AppTheme.canvas),
-                          label: const Text('Book Seats'),
+                          label: const Text('Details & Showtimes'),
                         ),
                       ),
                       if (onTrailerTap != null && hasTrailer) ...[

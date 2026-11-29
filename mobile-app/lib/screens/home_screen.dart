@@ -7,9 +7,9 @@ import '../widgets/floating_glass_dock.dart';
 import '../widgets/spotlight_bento_hero.dart';
 import 'ai_assistant_screen.dart';
 import 'auth_screen.dart';
+import 'film_detail_screen.dart';
 import 'my_tickets_screen.dart';
 import 'participating_theaters_screen.dart';
-import 'showtimes_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final int initialTab;
@@ -240,6 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final hasUnreadTickets = _myOrders.any((t) => t.status == 'PENDING_PAYMENT' || t.status == 'CONFIRMED');
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       backgroundColor: AppTheme.canvas,
@@ -256,15 +257,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
             const SizedBox(width: 10),
-            Text(
-              _tabIndex == 0
-                  ? 'MEGACINE // MALAYSIA'
-                  : _tabIndex == 1
-                      ? 'SCHEDULE // HUB'
-                      : _tabIndex == 2
-                          ? 'MY TICKETS'
-                          : 'AI CONCIERGE',
-              style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary),
+            Expanded(
+              child: Text(
+                _tabIndex == 0
+                    ? 'MEGACINE // MALAYSIA'
+                    : _tabIndex == 1
+                        ? 'SCHEDULE // HUB'
+                        : _tabIndex == 2
+                            ? 'MY TICKETS'
+                            : 'CINEAI // CONCIERGE',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary),
+              ),
             ),
           ],
         ),
@@ -318,15 +323,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               AiAssistantScreen(allMovies: _allMovies, bookmarkedIds: _recs?.bookmarkedMovieIds ?? {}),
             ],
           ),
-          // Floating Glass Dock at bottom
+          // Floating Glass Dock at bottom (auto-hide when soft keyboard is open)
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: FloatingGlassDock(
-              currentIndex: _tabIndex,
-              onTap: (idx) => setState(() { _tabIndex = idx; }),
-              hasUnreadTickets: hasUnreadTickets,
+            child: IgnorePointer(
+              ignoring: keyboardOpen,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                offset: keyboardOpen ? const Offset(0, 1.2) : Offset.zero,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 150),
+                  opacity: keyboardOpen ? 0.0 : 1.0,
+                  child: FloatingGlassDock(
+                    currentIndex: _tabIndex,
+                    onTap: (idx) => setState(() { _tabIndex = idx; }),
+                    hasUnreadTickets: hasUnreadTickets,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -452,7 +469,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onBookmarkTap: () => _toggleBookmark(spotlightMovie),
               onBookTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: spotlightMovie)),
+                MaterialPageRoute(builder: (_) => FilmDetailScreen(movie: spotlightMovie, initiallyBookmarked: bmIds.contains(spotlightMovie.id))),
               ),
             ),
             const SizedBox(height: 20),
@@ -507,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 return InkWell(
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: m)),
+                    MaterialPageRoute(builder: (_) => FilmDetailScreen(movie: m, initiallyBookmarked: isBm)),
                   ),
                   borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                   child: Container(

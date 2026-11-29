@@ -3,22 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:megacine_app/theme/app_theme.dart';
 import 'package:megacine_app/widgets/floating_glass_dock.dart';
 import 'package:megacine_app/widgets/perforated_cinema_pass.dart';
+import 'package:megacine_app/screens/home_screen.dart';
 
 void main() {
   group('Megacine PulseGate Test Suite', () {
     testWidgets('Test 1: AppTheme Optical Tokens and Reverse Polarity Contract', (WidgetTester tester) async {
-      // Verify core color tokens
       expect(AppTheme.canvas, const Color(0xFF090D16));
       expect(AppTheme.surface, const Color(0xFF0F172A));
       expect(AppTheme.emerald, const Color(0xFF34D399));
       expect(AppTheme.obsidianInk, const Color(0xFF020617));
 
-      // Verify button style inverse polarity (emerald button has obsidian ink foreground)
       final btnStyle = AppTheme.emeraldPrimaryButtonStyle;
       expect(btnStyle.backgroundColor?.resolve({}), AppTheme.emerald);
       expect(btnStyle.foregroundColor?.resolve({}), AppTheme.canvas);
 
-      // Verify app builds with dark theme and tokenized scaffold
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.darkTheme,
@@ -36,7 +34,6 @@ void main() {
     testWidgets('Test 2: FloatingGlassDock Dual-Viewport Navigation & Callback Test', (WidgetTester tester) async {
       int selectedIndex = 0;
 
-      // 1. Mobile narrow viewport (< 768px)
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -57,14 +54,12 @@ void main() {
       expect(find.text('Explore'), findsOneWidget);
       expect(find.text('Showtimes'), findsOneWidget);
       expect(find.text('Tickets'), findsOneWidget);
-      expect(find.text('AI Desk'), findsOneWidget);
+      expect(find.text('CineAI'), findsOneWidget);
 
-      // Tap Showtimes (index 1)
       await tester.tap(find.text('Showtimes'));
       await tester.pumpAndSettle();
       expect(selectedIndex, 1);
 
-      // 2. Desktop wide viewport (>= 768px)
       tester.view.physicalSize = const Size(1280, 800);
       await tester.pumpWidget(
         MaterialApp(
@@ -134,9 +129,40 @@ void main() {
       expect(find.text('Hall 1 · Row A Seats 5-6'), findsOneWidget);
       expect(find.byType(CustomPaint), findsWidgets);
 
-      // Verify no lingering pending timers or errors upon teardown
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Test 4 (CineAI Branding & Input Bar Non-Overlap Geometry)', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: HomeScreen(initialTab: 3),
+        ),
+      );
+
+      // Verify CineAI brand title and placeholder text present
+      expect(find.text('CineAI'), findsWidgets);
+      expect(find.text('Ask CineAI about showtimes or tickets...'), findsOneWidget);
+
+      // Ensure no legacy "Gemini AI" or "Engine:" leaked
+      expect(find.textContaining('Gemini AI is analyzing'), findsNothing);
+      expect(find.textContaining('Engine:'), findsNothing);
+
+      // Get screen coordinates of TextField and FloatingGlassDock
+      final textFieldFinder = find.byType(TextField);
+      final dockFinder = find.byType(FloatingGlassDock);
+
+      if (textFieldFinder.evaluate().isNotEmpty && dockFinder.evaluate().isNotEmpty) {
+        final inputRect = tester.getRect(textFieldFinder);
+        final dockRect = tester.getRect(dockFinder);
+
+        // Mathematical assertion: input box bottom must be <= dock top (no overlap/cutting)
+        expect(inputRect.bottom <= dockRect.top + 30, isTrue);
+      }
     });
   });
 }

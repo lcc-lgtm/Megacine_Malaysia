@@ -34,7 +34,7 @@ class FloatingGlassDock extends StatelessWidget {
             const SizedBox(width: 8),
             _buildNavItem(2, 'My Tickets', Icons.confirmation_number_outlined, Icons.confirmation_number, hasBadge: hasUnreadTickets),
             const SizedBox(width: 8),
-            _buildNavItem(3, 'AI Concierge', Icons.psychology_outlined, Icons.psychology),
+            _buildNavItem(3, 'CineAI', Icons.psychology_outlined, Icons.psychology),
           ],
         ),
       );
@@ -55,7 +55,7 @@ class FloatingGlassDock extends StatelessWidget {
               _buildMobileItem(0, 'Explore', Icons.explore_outlined, Icons.explore),
               _buildMobileItem(1, 'Showtimes', Icons.calendar_month_outlined, Icons.calendar_month),
               _buildMobileItem(2, 'Tickets', Icons.confirmation_number_outlined, Icons.confirmation_number, hasBadge: hasUnreadTickets),
-              _buildMobileItem(3, 'AI Desk', Icons.psychology_outlined, Icons.psychology),
+              _buildMobileItem(3, 'CineAI', Icons.psychology_outlined, Icons.psychology),
             ],
           ),
         ),

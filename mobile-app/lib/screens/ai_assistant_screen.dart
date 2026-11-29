@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -7,9 +8,14 @@ import 'film_detail_screen.dart';
 class _ChatBubble {
   final bool isUser;
   final String text;
-  final String? modelUsed;
+  final String timeStr;
   final List<MovieModel> movies;
-  _ChatBubble({required this.isUser, required this.text, this.modelUsed, this.movies = const []});
+  _ChatBubble({
+    required this.isUser,
+    required this.text,
+    required this.timeStr,
+    this.movies = const [],
+  });
 }
 
 class AiAssistantScreen extends StatefulWidget {
@@ -31,19 +37,25 @@ class AiAssistantScreen extends StatefulWidget {
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final _ctrl = TextEditingController();
   final _scrollCtrl = ScrollController();
+
+  static String _formatTime(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
   final List<_ChatBubble> _messages = [
     _ChatBubble(
       isUser: false,
-      text: 'Welcome to English Cinema Concierge. I am your Gemini-powered AI film advisor. Ask me for personalized recommendations, showtimes, refund policy, or your active bookings!',
+      text: 'Welcome to CineAI Malaysia. I am your autonomous cinema advisor. Ask me for personalized recommendations, showtimes, refund policy, or your active bookings!',
+      timeStr: _formatTime(DateTime.now()),
     ),
   ];
+
   bool _thinking = false;
-  String _selectedModel = 'gemini-3.8-flash';
-  static const List<String> _models = [
-    'gemini-3.5-flash-lite',
-    'gemini-3.8-flash',
-    'gemini-4-hydrogen',
-  ];
+  int _thinkingStep = 0;
+  bool _isSeatQuery = false;
+  Timer? _thinkingTimer;
 
   @override
   void initState() {
@@ -53,24 +65,73 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    _thinkingTimer?.cancel();
+    _ctrl.dispose();
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<Map<String, dynamic>> _callCineAiWithFallback(String text) async {
+    final loc = ApiClient.instance.selectedLocation;
+    try {
+      return await ApiClient.instance.aiChat(
+        text,
+        location: loc,
+        model: 'gemini-4-hydrogen',
+      );
+    } catch (_) {
+      try {
+        return await ApiClient.instance.aiChat(
+          text,
+          location: loc,
+          model: 'gemini-3.5-flash',
+        );
+      } catch (_) {
+        return await ApiClient.instance.aiChat(
+          text,
+          location: loc,
+        );
+      }
+    }
+  }
+
   Future<void> _send(String prompt) async {
     final text = prompt.trim();
     if (text.isEmpty || _thinking) return;
     _ctrl.clear();
+
+    final lower = text.toLowerCase();
+    final seatIntent = lower.contains('seat') ||
+        lower.contains('row') ||
+        lower.contains('vip') ||
+        lower.contains('选座') ||
+        lower.contains('座位');
+
+    _thinkingTimer?.cancel();
     setState(() {
-      _messages.add(_ChatBubble(isUser: true, text: text));
+      _messages.add(_ChatBubble(
+        isUser: true,
+        text: text,
+        timeStr: _formatTime(DateTime.now()),
+      ));
       _thinking = true;
+      _thinkingStep = 0;
+      _isSeatQuery = seatIntent;
     });
     _scrollToBottom();
 
+    _thinkingTimer = Timer.periodic(const Duration(milliseconds: 1600), (_) {
+      if (!mounted || !_thinking) return;
+      setState(() {
+        _thinkingStep = (_thinkingStep + 1) % 2;
+      });
+    });
+
     try {
-      final res = await ApiClient.instance.aiChat(
-        text,
-        location: ApiClient.instance.selectedLocation,
-        model: _selectedModel,
-      );
+      final res = await _callCineAiWithFallback(text);
       final reply = (res['reply'] ?? 'Done.').toString();
-      final modelUsed = res['model_used']?.toString();
       final cfg = (res['config'] as Map<String, dynamic>?) ?? {};
       final recIds = List<String>.from(cfg['recommended_movie_ids'] ?? []);
       final byId = {for (final m in widget.allMovies) m.id: m};
@@ -81,7 +142,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           _messages.add(_ChatBubble(
             isUser: false,
             text: reply,
-            modelUsed: modelUsed,
+            timeStr: _formatTime(DateTime.now()),
             movies: matchedMovies,
           ));
         });
@@ -93,11 +154,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           _messages.add(_ChatBubble(
             isUser: false,
             text: 'Error: ${e.toString().replaceFirst("Exception: ", "")}',
+            timeStr: _formatTime(DateTime.now()),
           ));
         });
       }
     } finally {
-      if (mounted) setState(() { _thinking = false; });
+      _thinkingTimer?.cancel();
+      _thinkingTimer = null;
+      if (mounted) {
+        setState(() {
+          _thinking = false;
+        });
+      }
     }
   }
 
@@ -113,6 +181,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     });
   }
 
+  String get _thinkingLabel {
+    if (_thinkingStep == 0) {
+      return _isSeatQuery
+          ? 'CineAI is checking showtimes & hall layout...'
+          : 'CineAI is checking showtimes...';
+    }
+    return 'CineAI is finding your best options...';
+  }
+
   @override
   Widget build(BuildContext context) {
     const quickPrompts = [
@@ -122,42 +199,44 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       'Top sci-fi or action films playing this week',
     ];
 
+    final media = MediaQuery.of(context);
+    final isWide = media.size.width >= 768;
+    final keyboardOpen = media.viewInsets.bottom > 0;
+    final dockClearance = (!isWide && !keyboardOpen) ? (media.padding.bottom + 92.0) : 0.0;
+
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(60),
         child: ClipRect(
           child: BackdropFilter(
-            filter: ColorFilter.mode(Colors.transparent, BlendMode.srcOver), // Glass backdrop
+            filter: const ColorFilter.mode(Colors.transparent, BlendMode.srcOver),
             child: AppBar(
               backgroundColor: AppTheme.glassSurface,
               title: Row(
                 children: [
                   const Icon(Icons.auto_awesome, size: 20, color: AppTheme.emerald),
                   const SizedBox(width: 8),
-                  Text('AI // CONCIERGE', style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary)),
+                  Text('CineAI', style: AppTheme.eyebrow(fontSize: 14, color: AppTheme.inkPrimary)),
                 ],
               ),
               actions: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                  margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.slotRecessed,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedModel,
-                      dropdownColor: AppTheme.surface,
-                      icon: const Icon(Icons.arrow_drop_down, size: 18, color: AppTheme.inkPrimary),
-                      style: AppTheme.monoTabular(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
-                      items: _models
-                          .map((m) => DropdownMenuItem(value: m, child: Text(m, style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.inkPrimary))))
-                          .toList(),
-                      onChanged: (v) => setState(() { _selectedModel = v ?? _selectedModel; }),
-                    ),
-                  ),
+                IconButton(
+                  tooltip: 'Clear Conversation',
+                  icon: const Icon(Icons.delete_sweep_outlined, size: 20, color: AppTheme.inkSecondary),
+                  onPressed: _thinking
+                      ? null
+                      : () {
+                          setState(() {
+                            _messages
+                              ..clear()
+                              ..add(_ChatBubble(
+                                isUser: false,
+                                text: 'Conversation cleared. Ask CineAI about showtimes, seats, or recommendations!',
+                                timeStr: _formatTime(DateTime.now()),
+                              ));
+                          });
+                        },
                 ),
               ],
             ),
@@ -191,7 +270,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           Expanded(
             child: ListView.builder(
               controller: _scrollCtrl,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
               itemCount: _messages.length + (_thinking ? 1 : 0),
               itemBuilder: (_, i) {
                 if (_thinking && i == _messages.length) {
@@ -207,10 +286,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.emerald)),
-                          SizedBox(width: 10),
-                          Text('Gemini AI is analyzing...', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.emerald),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            _thinkingLabel,
+                            style: const TextStyle(color: AppTheme.inkSecondary, fontSize: 13),
+                          ),
                         ],
                       ),
                     ),
@@ -225,10 +311,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: msg.isUser ? const Color(0x1F34D399) : AppTheme.surface, // 12% translucent emerald for user
+                      color: msg.isUser ? const Color(0x1F34D399) : AppTheme.surface,
                       borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                       border: Border.all(
-                        color: msg.isUser ? const Color(0x4034D399) : AppTheme.borderCrisp, // 25% emerald border for user
+                        color: msg.isUser ? const Color(0x4034D399) : AppTheme.borderCrisp,
                         width: 1,
                       ),
                     ),
@@ -237,26 +323,24 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       children: [
                         Text(
                           msg.text,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 14,
                             height: 1.4,
                             color: AppTheme.inkPrimary,
                           ),
                         ),
-                        if (msg.modelUsed != null) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.bolt, size: 12, color: AppTheme.emerald),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Engine: ${msg.modelUsed}',
-                                style: AppTheme.monoTabular(fontSize: 10, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
-                              ),
-                            ],
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            msg.timeStr,
+                            style: AppTheme.monoTabular(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.inkMuted,
+                            ),
                           ),
-                        ],
+                        ),
                         if (msg.movies.isNotEmpty) ...[
                           const SizedBox(height: 10),
                           const Divider(color: AppTheme.borderSubtle),
@@ -301,7 +385,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                             errorBuilder: (_, _, _) => const Icon(Icons.movie, color: AppTheme.inkMuted),
                                           ),
                                           Positioned(
-                                            bottom: 0, left: 0, right: 0,
+                                            bottom: 0,
+                                            left: 0,
+                                            right: 0,
                                             child: Container(
                                               padding: const EdgeInsets.all(2),
                                               color: Colors.black54,
@@ -330,55 +416,62 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               },
             ),
           ),
-          // Input Bar with Glass backdrop
-          ClipRect(
-            child: BackdropFilter(
-              filter: ColorFilter.mode(Colors.transparent, BlendMode.srcOver),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                decoration: BoxDecoration(
-                  color: AppTheme.glassSurface,
-                  border: const Border(top: BorderSide(color: AppTheme.border)),
-                ),
-                child: SafeArea(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AppTheme.slotRecessed,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.border),
-                          ),
-                          child: TextField(
-                            controller: _ctrl,
-                            style: const TextStyle(fontSize: 14, color: AppTheme.inkPrimary),
-                            decoration: const InputDecoration(
-                              hintText: 'Ask Gemini AI concierge anything...',
-                              hintStyle: TextStyle(color: AppTheme.inkDim, fontSize: 13),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          // Input Bar with Glass backdrop & Dock/Keyboard clearance
+          AnimatedPadding(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.only(bottom: dockClearance),
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: const ColorFilter.mode(Colors.transparent, BlendMode.srcOver),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.glassSurface,
+                    border: const Border(top: BorderSide(color: AppTheme.border)),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    bottom: !keyboardOpen,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppTheme.slotRecessed,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppTheme.border),
                             ),
-                            onSubmitted: _send,
+                            child: TextField(
+                              controller: _ctrl,
+                              style: const TextStyle(fontSize: 14, color: AppTheme.inkPrimary),
+                              decoration: const InputDecoration(
+                                hintText: 'Ask CineAI about showtimes or tickets...',
+                                hintStyle: TextStyle(color: AppTheme.inkDim, fontSize: 13),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              ),
+                              onSubmitted: _send,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.emerald,
-                            foregroundColor: AppTheme.obsidianInk,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.emerald,
+                              foregroundColor: AppTheme.obsidianInk,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            onPressed: () => _send(_ctrl.text),
+                            child: const Icon(Icons.arrow_upward, size: 22),
                           ),
-                          onPressed: () => _send(_ctrl.text),
-                          child: const Icon(Icons.arrow_upward, size: 22),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -77,8 +77,6 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
 
   Future<void> _openAiSeatPicker() async {
     int partySize = 2;
-    String selectedModel = 'gemini-3.5-flash-lite';
-    const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
     final prefCtrl = TextEditingController(text: 'Center back seats with best view');
     bool picking = false;
 
@@ -95,7 +93,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
             children: [
               const Icon(Icons.auto_awesome, color: AppTheme.emerald, size: 20),
               const SizedBox(width: 8),
-              Text('AI SEAT CONCIERGE', style: AppTheme.eyebrow(fontSize: 14, color: AppTheme.inkPrimary)),
+              Text('CineAI // SEAT CONCIERGE', style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary)),
             ],
           ),
           content: Column(
@@ -114,22 +112,6 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                         .map((n) => DropdownMenuItem(value: n, child: Text('$n seat${n > 1 ? "s" : ""}')))
                         .toList(),
                     onChanged: picking ? null : (v) => setDlg(() { partySize = v ?? 2; }),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Gemini Model:', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
-                  DropdownButton<String>(
-                    value: selectedModel,
-                    dropdownColor: AppTheme.surface,
-                    style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkPrimary),
-                    items: models
-                        .map((m) => DropdownMenuItem(value: m, child: Text(m, style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkPrimary))))
-                        .toList(),
-                    onChanged: picking ? null : (v) => setDlg(() { selectedModel = v ?? selectedModel; }),
                   ),
                 ],
               ),
@@ -167,21 +149,39 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               icon: picking
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk))
                   : const Icon(Icons.auto_awesome, size: 18),
-              label: Text(picking ? 'AI Analyzing...' : 'Pick Best Seats', style: const TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(picking ? 'CineAI is scanning hall seats...' : 'Pick Best Seats', style: const TextStyle(fontWeight: FontWeight.w700)),
               onPressed: picking
                   ? null
                   : () async {
                       setDlg(() { picking = true; });
                       try {
-                        final res = await ApiClient.instance.aiPickSeats(
-                          widget.showtime.id,
-                          partySize,
-                          prefCtrl.text.trim(),
-                          model: selectedModel,
-                        );
+                        Map<String, dynamic> res;
+                        final pref = prefCtrl.text.trim();
+                        try {
+                          res = await ApiClient.instance.aiPickSeats(
+                            widget.showtime.id,
+                            partySize,
+                            pref,
+                            model: 'gemini-4-hydrogen',
+                          );
+                        } catch (_) {
+                          try {
+                            res = await ApiClient.instance.aiPickSeats(
+                              widget.showtime.id,
+                              partySize,
+                              pref,
+                              model: 'gemini-3.5-flash',
+                            );
+                          } catch (_) {
+                            res = await ApiClient.instance.aiPickSeats(
+                              widget.showtime.id,
+                              partySize,
+                              pref,
+                            );
+                          }
+                        }
                         final cfg = (res['config'] as Map<String, dynamic>?) ?? {};
                         final ids = List<String>.from(cfg['selected_seat_ids'] ?? []);
-                        final modelUsed = res['model_used'] ?? selectedModel;
                         if (!ctx.mounted) return;
                         Navigator.pop(ctx);
                         if (!mounted) return;
@@ -192,7 +192,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('${res["reply"]} ($modelUsed)', style: AppTheme.monoTabular(color: AppTheme.obsidianInk)),
+                            content: Text('${res["reply"]}', style: AppTheme.monoTabular(color: AppTheme.obsidianInk)),
                             backgroundColor: AppTheme.emerald,
                           ),
                         );
