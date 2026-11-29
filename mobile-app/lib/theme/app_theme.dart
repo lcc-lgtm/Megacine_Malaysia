@@ -52,6 +52,45 @@ class AppTheme {
   static const double radiusCard = 16.0;
   static const double radiusInner = 12.0;
 
+  // Optical Frosted Glass Decoration (Strictly for Top Bars, Floating Docks & Modals)
+  static BoxDecoration opticalGlassDecoration({
+    double borderRadius = 28.0,
+    Color? backgroundColor,
+  }) {
+    return BoxDecoration(
+      color: backgroundColor ?? const Color(0xFF0F172A).withValues(alpha: 0.76),
+      borderRadius: BorderRadius.circular(borderRadius),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: 0.08),
+        width: 1,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.45),
+          blurRadius: 24,
+          offset: const Offset(0, 10),
+        ),
+      ],
+    );
+  }
+
+  // Anti-Polarity Primary CTA Button Style (#34D399 fill + #090D16 bold ink)
+  static ButtonStyle get emeraldPrimaryButtonStyle => ElevatedButton.styleFrom(
+        backgroundColor: emerald,
+        foregroundColor: canvas,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusInner),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+        ),
+      );
+
   static TextStyle tabular(TextStyle base) {
     return base.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],

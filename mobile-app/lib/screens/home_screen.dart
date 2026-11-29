@@ -1,15 +1,15 @@
-﻿import 'dart:ui';
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../utils/password_helper.dart';
+import '../widgets/floating_glass_dock.dart';
+import '../widgets/spotlight_bento_hero.dart';
 import 'ai_assistant_screen.dart';
 import 'auth_screen.dart';
-import 'film_detail_screen.dart';
 import 'my_tickets_screen.dart';
 import 'participating_theaters_screen.dart';
-import 'username_setup_screen.dart';
+import 'showtimes_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final int initialTab;
@@ -19,22 +19,35 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late int _tabIndex;
   final _searchCtrl = TextEditingController();
   String _searchQuery = '';
   bool _bookmarkedOnly = false;
   bool _loading = true;
+  String _selectedGenre = 'All';
+  String _selectedLang = 'All';
 
   List<MovieModel> _allMovies = [];
   RecommendationsModel? _recs;
   List<CinemaModel> _cinemas = [];
+  List<OrderModel> _myOrders = [];
+
+  late AnimationController _pulseCtrl;
 
   @override
   void initState() {
     super.initState();
     _tabIndex = widget.initialTab;
+    _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
     _loadHomeData();
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadHomeData() async {
@@ -45,18 +58,20 @@ class _HomeScreenState extends State<HomeScreen> {
         ApiClient.instance.getMovies(),
         ApiClient.instance.getRecommendations(),
         ApiClient.instance.getCinemas(),
+        ApiClient.instance.getMyOrders().catchError((_) => <OrderModel>[]),
       ]);
       if (mounted) {
         setState(() {
           _allMovies = results[0] as List<MovieModel>;
           _recs = results[1] as RecommendationsModel;
           _cinemas = results[2] as List<CinemaModel>;
+          _myOrders = results[3] as List<OrderModel>;
         });
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.crimson),
+          SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.coral),
         );
       }
     } finally {
@@ -68,16 +83,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final cities = <String>{'All Locations', ..._cinemas.map((c) => c.city).where((c) => c.isNotEmpty)}.toList();
     final chosen = await showModalBottomSheet<String>(
       context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (_) => SafeArea(
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Text(
-                'CHANGE // LOCATION',
-                style: AppTheme.eyebrow(),
+                'SELECT // MALAYSIA LOCATION',
+                style: AppTheme.eyebrow(color: AppTheme.emerald),
               ),
             ),
             ...cities.map((city) {
@@ -85,13 +104,14 @@ class _HomeScreenState extends State<HomeScreen> {
               return ListTile(
                 leading: Icon(
                   isSelected ? Icons.check_circle : Icons.location_city_outlined,
-                  color: isSelected ? AppTheme.crimson : AppTheme.inkSecondary,
+                  color: isSelected ? AppTheme.emerald : AppTheme.inkSecondary,
                 ),
                 title: Text(
                   city,
                   style: TextStyle(
+                    fontFamily: 'Inter',
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppTheme.crimson : AppTheme.inkPrimary,
+                    color: isSelected ? AppTheme.emerald : AppTheme.inkPrimary,
                   ),
                 ),
                 onTap: () => Navigator.pop(context, city),
@@ -116,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.crimson),
+          SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.coral),
         );
       }
     }
@@ -132,21 +152,28 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
-          title: const Text('Set / Update Login Password'),
+          backgroundColor: AppTheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            side: const BorderSide(color: AppTheme.border),
+          ),
+          title: const Text('Set / Update Login Password', style: TextStyle(color: AppTheme.inkPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Link a password to your account so you can sign in with either Google or Email + Password using the same profile.',
-                style: TextStyle(fontSize: 12, color: AppTheme.inkSecondary, height: 1.4),
+                'Link a secure password to your account for dual Google & Email login capability.',
+                style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppTheme.inkSecondary, height: 1.4),
               ),
               const SizedBox(height: 14),
               TextField(
                 controller: pwdCtrl,
                 maxLength: 12,
+                style: AppTheme.monoTabular(fontSize: 13, color: AppTheme.inkPrimary),
                 decoration: const InputDecoration(
-                  labelText: 'New Password (8–12 chars: a-z, A-Z, 0-9, #, \$)',
+                  labelText: 'Password (8–12 chars)',
+                  labelStyle: TextStyle(fontSize: 12, color: AppTheme.inkMuted),
                 ),
               ),
               const SizedBox(height: 6),
@@ -155,33 +182,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Text(
                       'Suggested: $suggested',
-                      style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkSecondary),
+                      style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.emerald),
                     ),
                   ),
                   TextButton(
                     onPressed: () => setDlgState(() { pwdCtrl.text = suggested; }),
-                    child: const Text('Apply'),
+                    child: const Text('Apply', style: TextStyle(color: AppTheme.emerald)),
                   ),
                 ],
               ),
               if (errMsg != null) ...[
                 const SizedBox(height: 8),
-                Text(errMsg!, style: const TextStyle(color: AppTheme.crimson, fontSize: 12)),
+                Text(errMsg!, style: const TextStyle(color: AppTheme.coral, fontSize: 12)),
               ],
             ],
           ),
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: const Text('Cancel', style: TextStyle(color: AppTheme.inkMuted)),
             ),
             ElevatedButton(
+              style: AppTheme.emeraldPrimaryButtonStyle,
               onPressed: saving
                   ? null
                   : () async {
                       final p = pwdCtrl.text;
                       if (!PasswordHelper.isValid(p)) {
-                        setDlgState(() { errMsg = 'Must be 8–12 chars using only a-z, A-Z, 0-9, #, \$'; });
+                        setDlgState(() { errMsg = 'Must be 8–12 chars using a-z, A-Z, 0-9, #, \$'; });
                         return;
                       }
                       setDlgState(() { saving = true; errMsg = null; });
@@ -192,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (!mounted) return;
                         setState(() {});
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Password linked! Custom 24–36 char hash saved.')),
+                          const SnackBar(content: Text('Password linked securely!')),
                         );
                       } catch (e) {
                         setDlgState(() {
@@ -211,26 +239,65 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final hasUnreadTickets = _myOrders.any((t) => t.status == 'PENDING_PAYMENT' || t.status == 'CONFIRMED');
+
     return Scaffold(
       backgroundColor: AppTheme.canvas,
       appBar: AppBar(
-        title: Text(_tabIndex == 0 ? 'Megacine Malaysia' : 'Settings'),
+        backgroundColor: AppTheme.glassSurface,
+        title: Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: AppTheme.emerald,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              _tabIndex == 0
+                  ? 'MEGACINE // MALAYSIA'
+                  : _tabIndex == 1
+                      ? 'SCHEDULE // HUB'
+                      : _tabIndex == 2
+                          ? 'MY TICKETS'
+                          : 'AI CONCIERGE',
+              style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary),
+            ),
+          ],
+        ),
         actions: [
           if (_tabIndex == 0)
             TextButton.icon(
-              icon: const Icon(Icons.location_on_outlined, size: 18, color: AppTheme.crimson),
+              icon: const Icon(Icons.location_on_outlined, size: 16, color: AppTheme.emerald),
               label: Text(
                 ApiClient.instance.selectedLocation,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: AppTheme.inkPrimary, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 12, color: AppTheme.inkPrimary, fontWeight: FontWeight.w600),
               ),
               onPressed: _pickLocation,
             ),
           IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh, size: 20),
+            tooltip: 'Refresh Data',
+            icon: const Icon(Icons.refresh, size: 18, color: AppTheme.inkSecondary),
             onPressed: _loadHomeData,
+          ),
+          IconButton(
+            tooltip: 'Account & Security',
+            icon: const Icon(Icons.manage_accounts_outlined, size: 18, color: AppTheme.inkSecondary),
+            onPressed: () {
+              showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: AppTheme.surface,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                builder: (_) => SafeArea(child: _buildSettingsTab()),
+              );
+            },
           ),
           const SizedBox(width: 4),
         ],
@@ -239,461 +306,378 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Container(height: 1, color: AppTheme.border),
         ),
       ),
-      body: _tabIndex == 0 ? _buildHomeTab() : _buildSettingsTab(),
-      floatingActionButton: _tabIndex == 0
-          ? FloatingActionButton.extended(
-              backgroundColor: AppTheme.emerald,
-              foregroundColor: AppTheme.obsidianInk,
-              elevation: 0,
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('AI Concierge', style: TextStyle(fontWeight: FontWeight.w700)),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => AiAssistantScreen(
-                    allMovies: _allMovies,
-                    bookmarkedIds: _recs?.bookmarkedMovieIds ?? {},
-                  ),
-                ),
-              ),
-            )
-          : null,
-      bottomNavigationBar: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: AppTheme.borderGlass, width: 1)),
-            ),
-            child: NavigationBar(
-              selectedIndex: _tabIndex,
-              onDestinationSelected: (idx) => setState(() { _tabIndex = idx; }),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: 'Settings',
-                ),
-              ],
+      body: Stack(
+        children: [
+          // Sub-views based on Tab Index
+          IndexedStack(
+            index: _tabIndex,
+            children: [
+              _buildExploreTab(),
+              const ParticipatingTheatersScreen(),
+              const MyTicketsScreen(),
+              AiAssistantScreen(allMovies: _allMovies, bookmarkedIds: _recs?.bookmarkedMovieIds ?? {}),
+            ],
+          ),
+          // Floating Glass Dock at bottom
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FloatingGlassDock(
+              currentIndex: _tabIndex,
+              onTap: (idx) => setState(() { _tabIndex = idx; }),
+              hasUnreadTickets: hasUnreadTickets,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildHomeTab() {
+  Widget _buildExploreTab() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppTheme.crimson));
+      return const Center(child: CircularProgressIndicator(color: AppTheme.emerald));
     }
     final bmIds = _recs?.bookmarkedMovieIds ?? {};
     final q = _searchQuery.toLowerCase();
 
+    final genres = <String>{'All', ..._allMovies.map((m) => m.genre ?? '').where((g) => g.isNotEmpty)}.toList();
+
     final filtered = _allMovies.where((m) {
       if (_bookmarkedOnly && !bmIds.contains(m.id)) return false;
+      if (_selectedGenre != 'All' && m.genre != _selectedGenre) return false;
+      if (_selectedLang != 'All' && m.language != _selectedLang) return false;
       if (q.isEmpty) return true;
       return m.title.toLowerCase().contains(q) || (m.genre ?? '').toLowerCase().contains(q);
     }).toList();
 
+    final spotlightMovie = _allMovies.isNotEmpty ? _allMovies.first : null;
+
     return RefreshIndicator(
-      color: AppTheme.crimson,
+      color: AppTheme.emerald,
       onRefresh: _loadHomeData,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
         children: [
-          TextField(
-            controller: _searchCtrl,
-            decoration: InputDecoration(
-              hintText: 'Search films or genres (e.g., Sci-Fi, Drama)...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        _searchCtrl.clear();
-                        setState(() { _searchQuery = ''; });
-                      },
-                    )
-                  : null,
-            ),
-            onChanged: (v) => setState(() { _searchQuery = v.trim(); }),
+          // Search Bar & Bookmark Filter Toggle
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchCtrl,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.inkPrimary),
+                  onChanged: (val) => setState(() { _searchQuery = val; }),
+                  decoration: InputDecoration(
+                    hintText: 'Search films, genres, cinemas...',
+                    hintStyle: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+                    prefixIcon: const Icon(Icons.search, size: 18, color: AppTheme.inkMuted),
+                    filled: true,
+                    fillColor: AppTheme.surface,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+                      borderSide: const BorderSide(color: AppTheme.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+                      borderSide: const BorderSide(color: AppTheme.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+                      borderSide: const BorderSide(color: AppTheme.emerald),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                decoration: BoxDecoration(
+                  color: _bookmarkedOnly ? AppTheme.emeraldTint : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+                  border: Border.all(color: _bookmarkedOnly ? AppTheme.emerald : AppTheme.border),
+                ),
+                child: IconButton(
+                  onPressed: () => setState(() { _bookmarkedOnly = !_bookmarkedOnly; }),
+                  icon: Icon(
+                    _bookmarkedOnly ? Icons.bookmark : Icons.bookmark_border,
+                    color: _bookmarkedOnly ? AppTheme.emerald : AppTheme.inkSecondary,
+                    size: 20,
+                  ),
+                  tooltip: 'Filter Bookmarked',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 18),
-          if (_recs != null && _recs!.movies.isNotEmpty && _searchQuery.isEmpty) ...[
+          const SizedBox(height: 14),
+
+          // Genre & Language Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ...genres.map((g) {
+                  final sel = _selectedGenre == g;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      selected: sel,
+                      label: Text(g),
+                      labelStyle: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                        color: sel ? AppTheme.obsidianInk : AppTheme.inkSecondary,
+                      ),
+                      backgroundColor: AppTheme.surface,
+                      selectedColor: AppTheme.emerald,
+                      checkmarkColor: AppTheme.obsidianInk,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        side: BorderSide(color: sel ? AppTheme.emerald : AppTheme.border),
+                      ),
+                      onSelected: (_) => setState(() { _selectedGenre = g; }),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Spotlight Bento Hero Card (First Movie)
+          if (spotlightMovie != null && _searchQuery.isEmpty && !_bookmarkedOnly && _selectedGenre == 'All') ...[
+            SpotlightBentoHero(
+              movie: spotlightMovie,
+              isBookmarked: bmIds.contains(spotlightMovie.id),
+              onBookmarkTap: () => _toggleBookmark(spotlightMovie),
+              onBookTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: spotlightMovie)),
+              ),
+            ),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('CURATED // FOR YOU', style: AppTheme.eyebrow(color: AppTheme.emerald)),
-                      const SizedBox(height: 2),
-                      Text(
-                        _recs!.preferredGenres.isEmpty
-                            ? 'Featured For You'
-                            : 'Recommended (${_recs!.preferredGenres.take(2).join(", ")})',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
-                      ),
-                    ],
-                  ),
-                ),
-                FilterChip(
-                  label: const Text('Bookmarked'),
-                  selected: _bookmarkedOnly,
-                  onSelected: (v) => setState(() { _bookmarkedOnly = v; }),
-                ),
+                Text('ALL SCREENINGS // CATALOGUE', style: AppTheme.eyebrow(color: AppTheme.emerald)),
+                Text('${filtered.length} films', style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.inkMuted)),
               ],
             ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 160,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _recs!.movies.length,
-                itemBuilder: (_, i) {
-                  final m = _recs!.movies[i];
-                  final isBm = bmIds.contains(m.id);
-                  return GestureDetector(
-                    onTap: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => FilmDetailScreen(movie: m, initiallyBookmarked: isBm),
-                      ));
-                      _loadHomeData();
-                    },
-                    child: Container(
-                      width: 175,
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                        border: Border.all(color: AppTheme.border),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                m.posterUrl != null && m.posterUrl!.isNotEmpty
-                                    ? Image.network(
-                                        m.posterUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) => const Center(
-                                          child: Icon(Icons.movie_creation_outlined, color: AppTheme.inkMuted, size: 36),
-                                        ),
-                                      )
-                                    : const Center(
-                                        child: Icon(Icons.movie_creation_outlined, color: AppTheme.inkMuted, size: 36),
-                                      ),
-                                Positioned(
-                                  top: 8,
-                                  right: 8,
+            const SizedBox(height: 12),
+          ],
+
+          // Movie Grid (Asymmetric Bento / Grid Cards)
+          if (filtered.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(32),
+              alignment: Alignment.center,
+              child: Column(
+                children: [
+                  const Icon(Icons.movie_filter_outlined, size: 40, color: AppTheme.inkMuted),
+                  const SizedBox(height: 12),
+                  const Text('No movies matching criteria', style: TextStyle(color: AppTheme.inkSecondary, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _searchCtrl.clear();
+                      _searchQuery = '';
+                      _bookmarkedOnly = false;
+                      _selectedGenre = 'All';
+                      _selectedLang = 'All';
+                    }),
+                    child: const Text('Reset Filters', style: TextStyle(color: AppTheme.emerald)),
+                  ),
+                ],
+              ),
+            )
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.64,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+              ),
+              itemCount: filtered.length,
+              itemBuilder: (_, i) {
+                final m = filtered[i];
+                final isBm = bmIds.contains(m.id);
+                return InkWell(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ShowtimesScreen(movie: m)),
+                  ),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Poster & Bookmark
+                        Expanded(
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                                child: SizedBox.expand(
+                                  child: Image.network(
+                                    m.posterUrl ?? '',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(color: AppTheme.canvasMuted),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: InkWell(
+                                  onTap: () => _toggleBookmark(m),
+                                  borderRadius: BorderRadius.circular(20),
                                   child: Container(
-                                    padding: const EdgeInsets.all(4),
+                                    padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
-                                      color: Colors.black45,
-                                      borderRadius: BorderRadius.circular(6),
+                                      color: AppTheme.surface.withValues(alpha: 0.85),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: AppTheme.border),
                                     ),
                                     child: Icon(
                                       isBm ? Icons.bookmark : Icons.bookmark_border,
                                       size: 16,
-                                      color: isBm ? AppTheme.amber : Colors.white70,
+                                      color: isBm ? AppTheme.emerald : AppTheme.inkPrimary,
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                    color: AppTheme.inkPrimary,
+                              ),
+                              if ((m.rating ?? '').isNotEmpty)
+                                Positioned(
+                                  top: 8,
+                                  left: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.surface.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: AppTheme.border),
+                                    ),
+                                    child: Text(
+                                      m.rating ?? '',
+                                      style: AppTheme.monoTabular(fontSize: 10, fontWeight: FontWeight.w700, color: AppTheme.emerald),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${m.durationMinutes} min • ${m.language}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.tabular(
-                                    const TextStyle(color: AppTheme.inkSecondary, fontSize: 11),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('PROGRAM // NOW SHOWING', style: AppTheme.eyebrow()),
-                  const SizedBox(height: 2),
-                  Text(
-                    _bookmarkedOnly ? 'Bookmarked Films' : 'Now Showing',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
-                  ),
-                ],
-              ),
-              if (!_bookmarkedOnly && _recs?.movies.isEmpty == true)
-                FilterChip(
-                  label: const Text('Bookmarked'),
-                  selected: _bookmarkedOnly,
-                  onSelected: (v) => setState(() { _bookmarkedOnly = v; }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (filtered.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(
-                child: Text('No matching films found.', style: TextStyle(color: AppTheme.inkSecondary)),
-              ),
-            ),
-          ...filtered.map((m) {
-            final isBm = bmIds.contains(m.id);
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                      child: Container(
-                        width: 56,
-                        height: 72,
-                        color: AppTheme.canvasMuted,
-                        child: m.posterUrl != null && m.posterUrl!.isNotEmpty
-                            ? Image.network(
-                                m.posterUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) => const Icon(Icons.movie, color: AppTheme.inkMuted),
-                              )
-                            : const Icon(Icons.movie, color: AppTheme.inkMuted),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            m.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: AppTheme.inkPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${m.genre ?? "Cinema"} • ${m.durationMinutes} min • ${m.rating ?? "NR"}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTheme.tabular(
-                              const TextStyle(color: AppTheme.inkSecondary, fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
+                        ),
+                        // Details
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.crimsonTint,
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: AppTheme.crimson.withValues(alpha: 0.2)),
+                              Text(
+                                m.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.inkPrimary,
                                 ),
-                                child: Text(
-                                  m.status == 'NOW_SHOWING' ? 'Now Showing' : 'Coming Soon',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.crimson,
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      m.genre ?? 'General',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: 'Inter',
+                                        fontSize: 11,
+                                        color: AppTheme.inkMuted,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  Text(
+                                    '${m.durationMinutes}m',
+                                    style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.inkSecondary),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: isBm ? 'Remove Bookmark' : 'Bookmark',
-                      icon: Icon(
-                        isBm ? Icons.bookmark : Icons.bookmark_border,
-                        color: isBm ? AppTheme.amber : AppTheme.inkSecondary,
-                      ),
-                      onPressed: () => _toggleBookmark(m),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );
   }
 
   Widget _buildSettingsTab() {
-    final user = ApiClient.instance.currentUser;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: AppTheme.crimsonTint,
-                  child: Text(
-                    (user?.fullName?.isNotEmpty == true ? user!.fullName![0] : (user?.email[0] ?? 'U')).toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.crimson,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user?.fullName?.isNotEmpty == true ? user!.fullName! : 'Megacine Member',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 17,
-                          color: AppTheme.inkPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        user?.email ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppTheme.inkSecondary, fontSize: 13),
-                      ),
-                      if (user?.hasCustomHash == true) ...[
-                        const SizedBox(height: 4),
-                        const Text(
-                          '🔐 Custom 24–36 char Hash Active',
-                          style: TextStyle(color: Color(0xFF2E7D32), fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Edit Username',
-                  icon: const Icon(Icons.edit_outlined, color: AppTheme.inkSecondary),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => UsernameSetupScreen(email: user?.email ?? '')),
-                  ),
-                ),
-              ],
-            ),
+        Text('ACCOUNT // SECURITY', style: AppTheme.eyebrow(color: AppTheme.emerald)),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            border: Border.all(color: AppTheme.border),
           ),
-        ),
-        const SizedBox(height: 14),
-        Card(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListTile(
-                leading: const Icon(Icons.confirmation_number_outlined, color: AppTheme.crimson),
-                title: const Text('My Tickets / Order History'),
-                subtitle: const Text('View QR E-Tickets & request refunds'),
-                trailing: const Icon(Icons.chevron_right, color: AppTheme.inkMuted),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyTicketsScreen())),
+              const Text(
+                'Authentication Credentials',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
               ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.auto_awesome_outlined, color: AppTheme.amber),
-                title: const Text('AI Help & Policy Assistant'),
-                subtitle: const Text('Ask about refunds, seat holds & orders'),
-                trailing: const Icon(Icons.chevron_right, color: AppTheme.inkMuted),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AiAssistantScreen(
-                      allMovies: _allMovies,
-                      bookmarkedIds: _recs?.bookmarkedMovieIds ?? {},
-                    ),
+              const SizedBox(height: 6),
+              const Text(
+                'Manage your dual Google and Email login security credentials.',
+                style: TextStyle(fontSize: 12, color: AppTheme.inkSecondary),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                style: AppTheme.emeraldPrimaryButtonStyle,
+                onPressed: _showSetPasswordDialog,
+                icon: const Icon(Icons.lock_reset, size: 16, color: AppTheme.obsidianInk),
+                label: const Text('Set / Update Password'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.coral,
+                  side: const BorderSide(color: AppTheme.border),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusInner),
                   ),
                 ),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.theaters_outlined, color: AppTheme.inkPrimary),
-                title: const Text('Participating Theaters'),
-                subtitle: const Text('Explore Megacine locations & halls'),
-                trailing: const Icon(Icons.chevron_right, color: AppTheme.inkMuted),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParticipatingTheatersScreen())),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.key_outlined, color: AppTheme.inkPrimary),
-                title: const Text('Set / Update Login Password'),
-                subtitle: const Text('Enable Email + Password login on this account'),
-                trailing: const Icon(Icons.chevron_right, color: AppTheme.inkMuted),
-                onTap: _showSetPasswordDialog,
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.switch_account_outlined, color: AppTheme.inkPrimary),
-                title: const Text('Switch User Account'),
-                subtitle: const Text('Sign in with another saved account'),
-                trailing: const Icon(Icons.chevron_right, color: AppTheme.inkMuted),
-                onTap: () {
+                onPressed: () {
                   ApiClient.instance.logout();
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AuthScreen()));
+                  if (!context.mounted) return;
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const AuthScreen()),
+                    (_) => false,
+                  );
                 },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.logout, color: AppTheme.crimson),
-                title: const Text('Log Out', style: TextStyle(color: AppTheme.crimson, fontWeight: FontWeight.w600)),
-                onTap: () {
-                  ApiClient.instance.logout();
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AuthScreen()));
-                },
+                icon: const Icon(Icons.logout, size: 16),
+                label: const Text('Log Out'),
               ),
             ],
           ),

@@ -192,8 +192,8 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('✨ ${res["reply"]} ($modelUsed)'),
-                            backgroundColor: AppTheme.obsidianInk,
+                            content: Text('${res["reply"]} ($modelUsed)', style: AppTheme.monoTabular(color: AppTheme.obsidianInk)),
+                            backgroundColor: AppTheme.emerald,
                           ),
                         );
                       } catch (e) {

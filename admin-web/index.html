@@ -8,259 +8,374 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">🎬</span> Megacine <span>Malaysia</span> <small class="brand-sub">Admin Console</small>
-    </div>
-    <div class="topbar-right">
-      <span id="userBadge" class="user-badge hidden" aria-live="polite"></span>
-      <button id="logoutBtn" class="btn btn-secondary btn-sm hidden">Logout</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Auth Gate -->
-    <section id="authSection" class="card auth-card">
-      <div class="auth-header">
-        <span class="eyebrow-tag">ACCESS // ADMIN PORTAL</span>
-        <h2>Admin Sign In</h2>
-        <p class="auth-subtitle">
-          Sign in with your Supabase account. Requires <strong>CINEMA_ADMIN</strong> or <strong>PLATFORM_ADMIN</strong> role.
-        </p>
+<body class="admin-body">
+  <!-- Collapsible Obsidian Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4V8Z"/></svg>
+        <span class="brand-text">Megacine <span class="accent-text">MY</span></span>
       </div>
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="loginEmail">Email Address</label>
-          <input id="loginEmail" type="email" required placeholder="admin@megacine.my" autocomplete="email" />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
-        </div>
-        <div class="auth-actions">
-          <button type="submit" class="btn btn-primary" id="signInSubmitBtn">Sign In</button>
-          <button type="button" id="signupBtn" class="btn btn-secondary">Register Test Account</button>
-        </div>
-      </form>
-      <div id="authHint" class="auth-hint" aria-live="polite"></div>
-    </section>
+      <button id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle Sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
 
-    <!-- Main Dashboard -->
-    <section id="appSection" class="hidden">
-      <nav class="tabs" role="tablist" aria-label="Admin Navigation">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="moviesTab">🎥 Movies & AI</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="auditoriumsTab">🏛️ Cinemas & Halls</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="showtimesTab">🗓️ Showtimes & Seats</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="ordersTab">🧾 Cinema Orders</button>
-      </nav>
+    <div class="sidebar-nav" role="tablist" aria-label="Admin Navigation">
+      <button class="sidebar-nav-item active" role="tab" aria-selected="true" data-tab="moviesTab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v16"/><path d="M2 8h8"/><path d="M2 12h8"/><path d="M2 16h8"/><path d="M14 8h8"/><path d="M14 12h8"/><path d="M14 16h8"/></svg>
+        <span>Movies &amp; AI</span>
+      </button>
+      <button class="sidebar-nav-item" role="tab" aria-selected="false" data-tab="auditoriumsTab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+        <span>Cinemas &amp; Halls</span>
+      </button>
+      <button class="sidebar-nav-item" role="tab" aria-selected="false" data-tab="showtimesTab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+        <span>Showtimes &amp; Seats</span>
+      </button>
+      <button class="sidebar-nav-item" role="tab" aria-selected="false" data-tab="ordersTab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Cinema Orders</span>
+      </button>
+    </div>
 
-      <!-- TAB 1: MOVIES -->
-      <div id="moviesTab" class="tab-panel" role="tabpanel">
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">CATALOG // STUDIO</span>
-              <h3>Create New Movie</h3>
-              <p class="section-desc">Add movies to the catalog or use AI auto-fill to populate metadata.</p>
-            </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-role-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <span id="sidebarRoleText">MYT // SECURE</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="admin-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileSidebarToggle" class="mobile-toggle-btn" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <div class="command-trigger-badge" id="commandPaletteTrigger" title="Open Spotlight Command Palette (Ctrl+K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search or jump...</span>
+          <kbd>Ctrl+K</kbd>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="globalRefreshBtn" class="btn btn-secondary btn-sm" title="Refresh Live Data">
+          <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+          <span>Sync</span>
+        </button>
+        <span id="userBadge" class="user-badge hidden" aria-live="polite"></span>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Auth Gate -->
+      <section id="authSection" class="card auth-card">
+        <div class="auth-header">
+          <span class="eyebrow-tag">ACCESS // ADMIN PORTAL</span>
+          <h2>Admin Sign In</h2>
+          <p class="auth-subtitle">
+            Sign in with your Supabase account. Requires <strong>CINEMA_ADMIN</strong> or <strong>PLATFORM_ADMIN</strong> role.
+          </p>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" required placeholder="admin@megacine.my" autocomplete="email" />
           </div>
-          <form id="createMovieForm" class="form-grid" novalidate>
-            <div class="field"><label>Title *</label><input name="title" required maxlength="200" placeholder="Movie title" /></div>
-            <div class="field"><label>Duration (mins) *</label><input name="duration_minutes" type="number" min="1" max="600" value="120" required /></div>
-            <div class="field"><label>Rating</label><input name="rating" placeholder="P12 / 16 / U" maxlength="15" /></div>
-            <div class="field"><label>Language</label><input name="language" value="English" maxlength="50" /></div>
-            <div class="field"><label>Genre</label><input name="genre" placeholder="Sci-Fi / Action / Drama" maxlength="50" /></div>
-            <div class="field"><label>Poster URL</label><input name="poster_url" placeholder="https://..." maxlength="500" /></div>
-            <div class="field"><label>YouTube Trailer URL</label><input name="trailer_url" placeholder="https://youtu.be/..." maxlength="500" /></div>
-            <div class="field"><label>Selection Week</label><input name="selection_week" placeholder="2026-W48" maxlength="20" /></div>
-            <div class="field"><label>Release Date</label><input name="release_date" type="date" /></div>
-            <div class="field">
-              <label>Status</label>
-              <select name="status">
-                <option value="NOW_SHOWING">NOW_SHOWING</option>
-                <option value="COMING_SOON">COMING_SOON</option>
-                <option value="ARCHIVED">ARCHIVED</option>
-              </select>
-            </div>
-            <div class="field span-full"><label>Synopsis</label><textarea name="synopsis" rows="2" placeholder="Short plot summary..."></textarea></div>
-            <div class="form-footer span-full">
-              <button type="submit" class="btn btn-primary">+ Add Movie</button>
-              <div class="ai-group">
-                <select id="aiModelSelect" aria-label="Select AI Model">
-                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                  <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                  <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-                </select>
-                <button type="button" id="aiAutofillBtn" class="btn btn-ai">✨ AI Auto-Fill</button>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="auth-actions">
+            <button type="submit" class="btn btn-primary" id="signInSubmitBtn">Sign In</button>
+            <button type="button" id="signupBtn" class="btn btn-secondary">Register Test Account</button>
+          </div>
+        </form>
+        <div id="authHint" class="auth-hint" aria-live="polite"></div>
+      </section>
+
+      <!-- Main Dashboard -->
+      <section id="appSection" class="hidden">
+        <!-- Magic UI Bento 4-Card Live Metrics Pulse Header -->
+        <div class="bento-grid" id="bentoMetricsGrid">
+          <div class="bento-card">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag">CATALOG // ACTIVE</span>
+              <div class="bento-icon-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v16"/></svg>
               </div>
             </div>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">INVENTORY // RELEASES</span>
-              <h3>Movie Catalog</h3>
+            <div class="bento-metric-value tabular" id="bentoActiveCatalog">—</div>
+            <div class="bento-metric-sub">Now showing &amp; coming soon titles</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag">SCHEDULE // TIMETABLE</span>
+              <div class="bento-icon-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              </div>
             </div>
-            <span class="badge badge-gray" id="movieCountBadge">0 movies</span>
+            <div class="bento-metric-value tabular" id="bentoScheduledShows">—</div>
+            <div class="bento-metric-sub">Active auditoriums &amp; halls</div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Duration</th>
-                  <th>Language</th>
-                  <th>Rating</th>
-                  <th>Status</th>
-                  <th style="text-align: right;">Quick Action</th>
-                </tr>
-              </thead>
-              <tbody id="moviesTableBody">
-                <tr><td colspan="6" class="table-loading">Loading movies catalog...</td></tr>
-              </tbody>
-            </table>
+          <div class="bento-card">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag">OCCUPANCY // REALTIME</span>
+              <div class="bento-icon-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+            <div class="bento-metric-value tabular" id="bentoSeatOccupancy">—</div>
+            <div class="bento-metric-sub"><span class="status-dot-live"></span> Live seat capacity index</div>
+          </div>
+          <div class="bento-card focal-hero">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag">FINANCE // LEDGER</span>
+              <div class="bento-icon-badge accent-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="bento-metric-value tabular" id="bentoGrossRevenue">—</div>
+            <div class="bento-metric-sub">Confirmed MYR gross revenue</div>
           </div>
         </div>
-      </div>
 
-      <!-- TAB 2: AUDITORIUMS -->
-      <div id="auditoriumsTab" class="tab-panel hidden" role="tabpanel">
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">VENUES // AUDITORIUMS</span>
-              <h3>Create Auditorium & Batch-Generate Seats</h3>
-              <p class="section-desc">Configure screening halls and automatically generate seat grids with VIP row mapping.</p>
+        <!-- TAB 1: MOVIES -->
+        <div id="moviesTab" class="tab-panel" role="tabpanel">
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">CATALOG // STUDIO</span>
+                <h3>Create New Movie</h3>
+                <p class="section-desc">Add movies to the catalog or use AI auto-fill to populate metadata.</p>
+              </div>
+            </div>
+            <form id="createMovieForm" class="form-grid" novalidate>
+              <div class="field"><label>Title *</label><input name="title" required maxlength="200" placeholder="Movie title" /></div>
+              <div class="field"><label>Duration (mins) *</label><input name="duration_minutes" type="number" min="1" max="600" value="120" required /></div>
+              <div class="field"><label>Rating</label><input name="rating" placeholder="P12 / 16 / U" maxlength="15" /></div>
+              <div class="field"><label>Language</label><input name="language" value="English" maxlength="50" /></div>
+              <div class="field"><label>Genre</label><input name="genre" placeholder="Sci-Fi / Action / Drama" maxlength="50" /></div>
+              <div class="field"><label>Poster URL</label><input name="poster_url" placeholder="https://..." maxlength="500" /></div>
+              <div class="field"><label>YouTube Trailer URL</label><input name="trailer_url" placeholder="https://youtu.be/..." maxlength="500" /></div>
+              <div class="field"><label>Selection Week</label><input name="selection_week" placeholder="2026-W48" maxlength="20" /></div>
+              <div class="field"><label>Release Date</label><input name="release_date" type="date" /></div>
+              <div class="field">
+                <label>Status</label>
+                <select name="status">
+                  <option value="NOW_SHOWING">NOW_SHOWING</option>
+                  <option value="COMING_SOON">COMING_SOON</option>
+                  <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+              </div>
+              <div class="field span-full"><label>Synopsis</label><textarea name="synopsis" rows="2" placeholder="Short plot summary..."></textarea></div>
+              <div class="form-footer span-full">
+                <button type="submit" class="btn btn-primary">+ Add Movie</button>
+                <div class="ai-group">
+                  <select id="aiModelSelect" aria-label="Select AI Model">
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+                  </select>
+                  <button type="button" id="aiAutofillBtn" class="btn btn-ai">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                    AI Auto-Fill
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">INVENTORY // RELEASES</span>
+                <h3>Movie Catalog</h3>
+              </div>
+              <span class="badge badge-gray" id="movieCountBadge">0 movies</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Duration</th>
+                    <th>Language</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="moviesTableBody">
+                  <tr><td colspan="6" class="table-loading">Loading movies catalog...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <form id="createAuditoriumForm" class="form-grid" novalidate>
-            <div class="field"><label>Cinema *</label><select name="cinema_id" id="audCinemaSelect" required></select></div>
-            <div class="field"><label>Hall Name *</label><input name="name" placeholder="Hall 2 / IMAX" required maxlength="60" /></div>
-            <div class="field"><label>Rows (1-50) *</label><input name="total_rows" type="number" min="1" max="50" value="6" required /></div>
-            <div class="field"><label>Cols (1-50) *</label><input name="total_cols" type="number" min="1" max="50" value="10" required /></div>
-            <div class="field"><label>VIP Rows (comma separated)</label><input name="vip_rows" placeholder="E,F" /></div>
-            <div class="form-actions-inline">
-              <button type="submit" class="btn btn-primary">+ Create Hall & Seats</button>
-            </div>
-          </form>
         </div>
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">NETWORK // HALLS</span>
-              <h3>Cinemas & Configured Halls</h3>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cinema</th>
-                  <th>Location</th>
-                  <th>Auditoriums & Capacity</th>
-                </tr>
-              </thead>
-              <tbody id="cinemasTableBody">
-                <tr><td colspan="3" class="table-loading">Loading cinemas...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
 
-      <!-- TAB 3: SHOWTIMES -->
-      <div id="showtimesTab" class="tab-panel hidden" role="tabpanel">
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">SCHEDULE // STAGE MATRIX</span>
-              <h3>Schedule Showtime</h3>
-              <p class="section-desc">Publish showtimes with automatic overlap prevention and seat inventory generation.</p>
+        <!-- TAB 2: AUDITORIUMS -->
+        <div id="auditoriumsTab" class="tab-panel hidden" role="tabpanel">
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">VENUES // AUDITORIUMS</span>
+                <h3>Create Auditorium &amp; Batch-Generate Seats</h3>
+                <p class="section-desc">Configure screening halls and automatically generate seat grids with VIP row mapping.</p>
+              </div>
             </div>
+            <form id="createAuditoriumForm" class="form-grid" novalidate>
+              <div class="field"><label>Cinema *</label><select name="cinema_id" id="audCinemaSelect" required></select></div>
+              <div class="field"><label>Hall Name *</label><input name="name" placeholder="Hall 2 / IMAX" required maxlength="60" /></div>
+              <div class="field"><label>Rows (1-50) *</label><input name="total_rows" type="number" min="1" max="50" value="6" required /></div>
+              <div class="field"><label>Cols (1-50) *</label><input name="total_cols" type="number" min="1" max="50" value="10" required /></div>
+              <div class="field"><label>VIP Rows (comma separated)</label><input name="vip_rows" placeholder="E,F" /></div>
+              <div class="form-actions-inline">
+                <button type="submit" class="btn btn-primary">+ Create Hall &amp; Seats</button>
+              </div>
+            </form>
           </div>
-          <form id="createShowtimeForm" class="form-grid" novalidate>
-            <div class="field"><label>Movie *</label><select name="movie_id" id="stMovieSelect" required></select></div>
-            <div class="field"><label>Auditorium *</label><select name="auditorium_id" id="stAudSelect" required></select></div>
-            <div class="field"><label>Start Time (MYT) *</label><input name="start_time" type="datetime-local" required /></div>
-            <div class="field"><label>Base Price (MYR) *</label><input name="base_price" type="number" step="0.50" min="0" value="20.00" required /></div>
-            <div class="field"><label>VIP Surcharge (MYR) *</label><input name="vip_surcharge" type="number" step="0.50" min="0" value="5.00" required /></div>
-            <div class="form-actions-inline">
-              <button type="submit" class="btn btn-primary">+ Publish Showtime</button>
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">NETWORK // HALLS</span>
+                <h3>Cinemas &amp; Configured Halls</h3>
+              </div>
             </div>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-header-flex">
-            <div>
-              <span class="eyebrow-tag">TIMETABLE // LIVE</span>
-              <h3>Scheduled Showtimes</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cinema</th>
+                    <th>Location</th>
+                    <th>Auditoriums &amp; Capacity</th>
+                  </tr>
+                </thead>
+                <tbody id="cinemasTableBody">
+                  <tr><td colspan="3" class="table-loading">Loading cinemas...</td></tr>
+                </tbody>
+              </table>
             </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Movie</th>
-                  <th>Cinema / Hall</th>
-                  <th>Start (MYT)</th>
-                  <th>Base Price</th>
-                  <th>Status</th>
-                  <th style="text-align: right;">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="showtimesTableBody">
-                <tr><td colspan="6" class="table-loading">Loading showtimes...</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
-      </div>
 
-      <!-- TAB 4: ORDERS -->
-      <div id="ordersTab" class="tab-panel hidden" role="tabpanel">
-        <div class="card">
-          <div class="card-header-flex" style="margin-bottom:16px;">
-            <div>
-              <span class="eyebrow-tag">FINANCE // ORDER LEDGER</span>
-              <h3>Cinema-Scoped Orders</h3>
-              <p class="section-desc">Audit financial transactions, booking holds, and order lifecycle statuses.</p>
+        <!-- TAB 3: SHOWTIMES -->
+        <div id="showtimesTab" class="tab-panel hidden" role="tabpanel">
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">SCHEDULE // STAGE MATRIX</span>
+                <h3>Schedule Showtime</h3>
+                <p class="section-desc">Publish showtimes with automatic overlap prevention and seat inventory generation.</p>
+              </div>
             </div>
-            <div class="order-filter-bar">
-              <select id="orderStatusFilter" aria-label="Filter Orders by Status">
-                <option value="">All Statuses</option>
-                <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
-                <option value="CONFIRMED">CONFIRMED</option>
-                <option value="EXPIRED">EXPIRED</option>
-                <option value="REFUNDED">REFUNDED</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-              <button id="refreshOrdersBtn" class="btn btn-secondary btn-sm">Refresh</button>
-            </div>
+            <form id="createShowtimeForm" class="form-grid" novalidate>
+              <div class="field"><label>Movie *</label><select name="movie_id" id="stMovieSelect" required></select></div>
+              <div class="field"><label>Auditorium *</label><select name="auditorium_id" id="stAudSelect" required></select></div>
+              <div class="field"><label>Start Time (MYT) *</label><input name="start_time" type="datetime-local" required /></div>
+              <div class="field"><label>Base Price (MYR) *</label><input name="base_price" type="number" step="0.50" min="0" value="20.00" required /></div>
+              <div class="field"><label>VIP Surcharge (MYR) *</label><input name="vip_surcharge" type="number" step="0.50" min="0" value="5.00" required /></div>
+              <div class="form-actions-inline">
+                <button type="submit" class="btn btn-primary">+ Publish Showtime</button>
+              </div>
+            </form>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Order No</th>
-                  <th>Status</th>
-                  <th style="text-align: right;">Total (MYR)</th>
-                  <th>Hold Expires (MYT)</th>
-                  <th>Created (MYT)</th>
-                </tr>
-              </thead>
-              <tbody id="ordersTableBody">
-                <tr><td colspan="5" class="table-loading">Loading orders...</td></tr>
-              </tbody>
-            </table>
+          <div class="card">
+            <div class="card-header-flex">
+              <div>
+                <span class="eyebrow-tag">TIMETABLE // LIVE</span>
+                <h3>Scheduled Showtimes</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Movie</th>
+                    <th>Cinema / Hall</th>
+                    <th>Start (MYT)</th>
+                    <th>Base Price</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="showtimesTableBody">
+                  <tr><td colspan="6" class="table-loading">Loading showtimes...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
+
+        <!-- TAB 4: ORDERS -->
+        <div id="ordersTab" class="tab-panel hidden" role="tabpanel">
+          <div class="card">
+            <div class="card-header-flex" style="margin-bottom:16px;">
+              <div>
+                <span class="eyebrow-tag">FINANCE // ORDER LEDGER</span>
+                <h3>Cinema-Scoped Orders</h3>
+                <p class="section-desc">Audit financial transactions, booking holds, and order lifecycle statuses.</p>
+              </div>
+              <div class="order-filter-bar">
+                <select id="orderStatusFilter" aria-label="Filter Orders by Status">
+                  <option value="">All Statuses</option>
+                  <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
+                  <option value="CONFIRMED">CONFIRMED</option>
+                  <option value="EXPIRED">EXPIRED</option>
+                  <option value="REFUNDED">REFUNDED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+                <button id="refreshOrdersBtn" class="btn btn-secondary btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order No</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Total (MYR)</th>
+                    <th>Hold Expires (MYT)</th>
+                    <th>Created (MYT)</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                  <tr><td colspan="5" class="table-loading">Loading orders...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Spotlight Command Palette Dialog (<dialog id="commandPaletteDialog">) -->
+  <dialog id="commandPaletteDialog" class="command-dialog" aria-labelledby="commandPaletteTitle">
+    <div class="command-dialog-inner">
+      <div class="command-search-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="commandSearchInput" type="text" placeholder="Type a command or search catalog, showtimes, orders..." autocomplete="off" spellcheck="false" />
+        <button type="button" id="closeCommandPaletteBtn" class="btn btn-secondary btn-sm">ESC</button>
       </div>
-    </section>
-  </main>
+      <div class="command-results-list" id="commandResultsList">
+        <div class="command-empty-hint">Type to search across movies, showtimes, orders, and quick commands...</div>
+      </div>
+      <div class="command-dialog-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
+        <span><kbd>ESC</kbd> to close</span>
+        <span><kbd>Enter</kbd> to select</span>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Live Seat Map Modal -->
   <div id="seatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seatModalTitle">
@@ -356,7 +471,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

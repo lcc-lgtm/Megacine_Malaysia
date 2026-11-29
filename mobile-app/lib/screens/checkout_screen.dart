@@ -112,7 +112,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Text(
                       expired
                           ? 'SEAT HOLD EXPIRED'
-                          : (isUnder60s ? '⚠️ FINAL SECONDS — COMPLETE PAYMENT NOW' : 'SEATS HELD — COMPLETE PAYMENT IN'),
+                          : (isUnder60s ? 'FINAL SECONDS - COMPLETE PAYMENT NOW' : 'SEATS HELD - COMPLETE PAYMENT IN'),
                       style: AppTheme.eyebrow(
                         fontSize: 11,
                         color: expired || isUnder60s ? AppTheme.coral : AppTheme.amber,
