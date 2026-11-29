@@ -29,15 +29,21 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
   Widget build(BuildContext context) {
     final loc = ApiClient.instance.selectedLocation;
     return Scaffold(
+      backgroundColor: AppTheme.canvas,
       appBar: AppBar(
-        title: Text('Screenings — ${widget.movie.title}'),
+        backgroundColor: AppTheme.surface,
+        foregroundColor: AppTheme.inkPrimary,
+        title: Text(
+          'Screenings // ${widget.movie.title}',
+          style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary),
+        ),
       ),
       body: FutureBuilder<List<dynamic>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: AppTheme.crimson),
+              child: CircularProgressIndicator(color: AppTheme.emerald),
             );
           }
           if (snap.hasError) {
@@ -47,14 +53,18 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline, size: 40, color: AppTheme.crimson),
+                    const Icon(Icons.error_outline, size: 40, color: AppTheme.coral),
                     const SizedBox(height: 12),
-                    Text('Failed to load screenings', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    const Text('Failed to load screenings', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppTheme.inkPrimary)),
                     const SizedBox(height: 6),
                     Text('${snap.error}'.replaceFirst('Exception: ', ''),
-                        textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
+                        textAlign: TextAlign.center, style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkSecondary)),
                     const SizedBox(height: 16),
                     ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.emerald,
+                        foregroundColor: AppTheme.obsidianInk,
+                      ),
                       onPressed: () {
                         setState(() {
                           _future = Future.wait([
@@ -63,7 +73,7 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                           ]);
                         });
                       },
-                      child: const Text('Try Again'),
+                      child: const Text('Try Again', style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -81,7 +91,7 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
 
           return Column(
             children: [
-              // Warm paper location filter bar
+              // SCHEDULE // SELECT DATE Eyebrow Bar
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -95,12 +105,12 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(Icons.location_on, size: 16, color: AppTheme.crimson),
+                          const Icon(Icons.location_on, size: 16, color: AppTheme.emerald),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Location: ${_ignoreLocationFilter ? "All Locations" : loc}',
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
+                              'SCHEDULE // LOCATION: ${_ignoreLocationFilter ? "All Locations" : loc}'.toUpperCase(),
+                              style: AppTheme.eyebrow(fontSize: 11, color: AppTheme.inkSecondary),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -109,8 +119,9 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                     ),
                     if (loc != 'All Locations')
                       TextButton(
+                        style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
                         onPressed: () => setState(() { _ignoreLocationFilter = !_ignoreLocationFilter; }),
-                        child: Text(_ignoreLocationFilter ? 'Filter by $loc' : 'Show All Cities'),
+                        child: Text(_ignoreLocationFilter ? 'Filter by $loc' : 'Show All Cities', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                       ),
                   ],
                 ),
@@ -123,13 +134,14 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.movie_outlined, size: 48, color: AppTheme.inkMuted),
+                              const Icon(Icons.movie_outlined, size: 48, color: AppTheme.inkDim),
                               const SizedBox(height: 12),
                               Text('No screenings found in $loc.',
                                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary)),
                               if (allShowtimes.isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 TextButton(
+                                  style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
                                   onPressed: () => setState(() { _ignoreLocationFilter = true; }),
                                   child: const Text('View screenings in other locations'),
                                 ),
@@ -144,8 +156,13 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                         itemBuilder: (_, i) {
                           final st = filtered[i];
                           final c = cinemaById[st.cinemaId];
-                          return Card(
+                          return Container(
                             margin: const EdgeInsets.only(bottom: 14),
+                            decoration: BoxDecoration(
+                              color: AppTheme.surface,
+                              border: Border.all(color: AppTheme.border, width: 1),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Column(
@@ -180,18 +197,16 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                         decoration: BoxDecoration(
-                                          color: AppTheme.amberTint,
-                                          border: Border.all(color: AppTheme.amber, width: 1),
+                                          color: AppTheme.emeraldTint,
+                                          border: Border.all(color: AppTheme.emeraldBorder, width: 1),
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           'MYR ${st.basePrice.toStringAsFixed(2)}',
-                                          style: AppTheme.tabular(
-                                            const TextStyle(
-                                              color: AppTheme.inkPrimary,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 13,
-                                            ),
+                                          style: AppTheme.monoTabular(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.emerald,
                                           ),
                                         ),
                                       ),
@@ -199,32 +214,36 @@ class _ShowtimesScreenState extends State<ShowtimesScreen> {
                                   ),
                                   const Padding(
                                     padding: EdgeInsets.symmetric(vertical: 12),
-                                    child: Divider(height: 1),
+                                    child: Divider(height: 1, color: AppTheme.borderSubtle),
                                   ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(Icons.access_time, size: 15, color: AppTheme.inkSecondary),
+                                          const Icon(Icons.access_time, size: 15, color: AppTheme.emerald),
                                           const SizedBox(width: 6),
                                           Text(
                                             formatMYT(st.startTime),
-                                            style: AppTheme.tabular(
-                                              const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppTheme.inkPrimary,
-                                              ),
+                                            style: AppTheme.monoTabular(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppTheme.inkPrimary,
                                             ),
                                           ),
                                         ],
                                       ),
                                       ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppTheme.emerald,
+                                          foregroundColor: AppTheme.obsidianInk,
+                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
+                                        ),
                                         onPressed: () => Navigator.of(context).push(
                                           MaterialPageRoute(builder: (_) => SeatMapScreen(showtime: st)),
                                         ),
-                                        child: const Text('Select Seats'),
+                                        child: const Text('Select Seats', style: TextStyle(fontWeight: FontWeight.w700)),
                                       ),
                                     ],
                                   ),

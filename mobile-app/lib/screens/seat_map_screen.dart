@@ -37,7 +37,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.crimson),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.coral),
         );
       }
     } finally {
@@ -66,7 +66,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: AppTheme.crimson,
+          backgroundColor: AppTheme.coral,
         ),
       );
       await _loadSeats();
@@ -86,16 +86,16 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          backgroundColor: const Color(0xFF21201E),
+          backgroundColor: AppTheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-            side: const BorderSide(color: Color(0xFF2C2B29), width: 1),
+            side: const BorderSide(color: AppTheme.border, width: 1),
           ),
           title: Row(
-            children: const [
-              Icon(Icons.auto_awesome, color: AppTheme.amber, size: 20),
-              SizedBox(width: 8),
-              Text('AI Smart Seat Picker', style: TextStyle(color: Color(0xFFFAF9F5), fontSize: 16)),
+            children: [
+              const Icon(Icons.auto_awesome, color: AppTheme.emerald, size: 20),
+              const SizedBox(width: 8),
+              Text('AI SEAT CONCIERGE', style: AppTheme.eyebrow(fontSize: 14, color: AppTheme.inkPrimary)),
             ],
           ),
           content: Column(
@@ -105,11 +105,11 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Party Size (1–6):', style: TextStyle(color: Color(0xFFA3A09A), fontSize: 13)),
+                  const Text('Party Size (1–6):', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                   DropdownButton<int>(
                     value: partySize,
-                    dropdownColor: const Color(0xFF21201E),
-                    style: const TextStyle(color: Color(0xFFFAF9F5), fontSize: 14),
+                    dropdownColor: AppTheme.surface,
+                    style: AppTheme.monoTabular(fontSize: 13, color: AppTheme.inkPrimary),
                     items: [1, 2, 3, 4, 5, 6]
                         .map((n) => DropdownMenuItem(value: n, child: Text('$n seat${n > 1 ? "s" : ""}')))
                         .toList(),
@@ -121,13 +121,13 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Gemini Model:', style: TextStyle(color: Color(0xFFA3A09A), fontSize: 13)),
+                  const Text('Gemini Model:', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                   DropdownButton<String>(
                     value: selectedModel,
-                    dropdownColor: const Color(0xFF21201E),
-                    style: const TextStyle(color: Color(0xFFFAF9F5), fontSize: 12),
+                    dropdownColor: AppTheme.surface,
+                    style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkPrimary),
                     items: models
-                        .map((m) => DropdownMenuItem(value: m, child: Text(m, style: const TextStyle(color: Color(0xFFFAF9F5)))))
+                        .map((m) => DropdownMenuItem(value: m, child: Text(m, style: AppTheme.monoTabular(fontSize: 12, color: AppTheme.inkPrimary))))
                         .toList(),
                     onChanged: picking ? null : (v) => setDlg(() { selectedModel = v ?? selectedModel; }),
                   ),
@@ -136,19 +136,19 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               const SizedBox(height: 16),
               TextField(
                 controller: prefCtrl,
-                style: const TextStyle(color: Color(0xFFFAF9F5), fontSize: 13),
+                style: const TextStyle(color: AppTheme.inkPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   labelText: 'Preference prompt',
-                  labelStyle: const TextStyle(color: Color(0xFFA3A09A), fontSize: 12),
+                  labelStyle: const TextStyle(color: AppTheme.inkMuted, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF191918),
+                  fillColor: AppTheme.canvas,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                    borderSide: const BorderSide(color: Color(0xFF2C2B29), width: 1),
+                    borderSide: const BorderSide(color: AppTheme.border, width: 1),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                    borderSide: const BorderSide(color: AppTheme.amber, width: 1.5),
+                    borderSide: const BorderSide(color: AppTheme.emerald, width: 1.5),
                   ),
                 ),
               ),
@@ -157,17 +157,17 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
           actions: [
             TextButton(
               onPressed: picking ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: Color(0xFFA3A09A))),
+              child: const Text('Cancel', style: TextStyle(color: AppTheme.inkMuted)),
             ),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.amber,
-                foregroundColor: AppTheme.inkPrimary,
+                backgroundColor: AppTheme.emerald,
+                foregroundColor: AppTheme.obsidianInk,
               ),
               icon: picking
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.inkPrimary))
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk))
                   : const Icon(Icons.auto_awesome, size: 18),
-              label: Text(picking ? 'AI Analyzing...' : 'Pick Best Seats'),
+              label: Text(picking ? 'AI Analyzing...' : 'Pick Best Seats', style: const TextStyle(fontWeight: FontWeight.w700)),
               onPressed: picking
                   ? null
                   : () async {
@@ -193,14 +193,14 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('✨ ${res["reply"]} ($modelUsed)'),
-                            backgroundColor: AppTheme.inkPrimary,
+                            backgroundColor: AppTheme.obsidianInk,
                           ),
                         );
                       } catch (e) {
                         setDlg(() { picking = false; });
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.crimson),
+                            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.coral),
                           );
                         }
                       }
@@ -215,22 +215,22 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF191918),
+      backgroundColor: AppTheme.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF191918),
-        foregroundColor: const Color(0xFFFAF9F5),
+        backgroundColor: AppTheme.surface,
+        foregroundColor: AppTheme.inkPrimary,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.showtime.movieTitle,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFFAF9F5)),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
               '${widget.showtime.cinemaName} • ${widget.showtime.auditoriumName}',
-              style: const TextStyle(fontSize: 12, color: Color(0xFFA3A09A)),
+              style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -238,31 +238,37 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
         ),
         actions: [
           TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: AppTheme.amber),
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.emerald,
+              backgroundColor: AppTheme.emeraldTint,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            ),
             icon: const Icon(Icons.auto_awesome, size: 16),
-            label: const Text('AI Pick', style: TextStyle(fontWeight: FontWeight.w600)),
+            label: const Text('AI Pick', style: TextStyle(fontWeight: FontWeight.w700)),
             onPressed: (_loading || _seatMap == null) ? null : _openAiSeatPicker,
           ),
+          const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFFFAF9F5)),
+            icon: const Icon(Icons.refresh, color: AppTheme.inkPrimary),
             onPressed: _loadSeats,
             tooltip: 'Refresh Seats',
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: _loading || _seatMap == null
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.amber))
+          ? const Center(child: CircularProgressIndicator(color: AppTheme.emerald))
           : Column(
               children: [
-                // Micro-curve Cinema Screen Indicator
+                // Micro-curve Cinema Screen Indicator & Stage Bottom Plate
                 Container(
                   width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF21201E),
-                    border: Border.all(color: const Color(0xFF2C2B29), width: 1),
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppTheme.slotRecessed,
+                    border: Border.all(color: AppTheme.borderSubtle, width: 1),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                   ),
                   child: Column(
                     children: [
@@ -270,19 +276,14 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                         width: 140,
                         height: 3,
                         decoration: BoxDecoration(
-                          color: AppTheme.amber.withValues(alpha: 0.8),
+                          color: AppTheme.emerald.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'CINEMA SCREEN — FRONT STAGE',
-                        style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: 3,
-                          color: Color(0xFFA3A09A),
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Text(
+                        'SCREEN // FRONT STAGE',
+                        style: AppTheme.eyebrow(fontSize: 11, color: AppTheme.inkMuted),
                       ),
                     ],
                   ),
@@ -331,11 +332,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                 width: 26,
                 child: Text(
                   entry.key,
-                  style: const TextStyle(
-                    color: Color(0xFFA3A09A),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+                  style: AppTheme.eyebrow(fontSize: 12, color: AppTheme.inkMuted),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -345,30 +342,30 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                 final isAvail = s.status == 'AVAILABLE';
                 final isVip = s.seatZone == 'VIP';
 
-                Color bg = const Color(0xFF2C2B29);
-                Color border = const Color(0xFF3F3E3B);
-                Color textColor = const Color(0xFFA3A09A);
+                Color bg = AppTheme.surface;
+                Color border = AppTheme.borderStrong;
+                Color textColor = AppTheme.inkSecondary;
 
                 if (selected) {
-                  bg = AppTheme.crimson;
-                  border = const Color(0xFFE05A47);
-                  textColor = Colors.white;
+                  bg = AppTheme.emerald;
+                  border = AppTheme.emeraldHover;
+                  textColor = AppTheme.obsidianInk;
                 } else if (isAvail) {
-                  bg = const Color(0xFF262523);
-                  border = isVip ? AppTheme.amber : const Color(0xFF4A4845);
-                  textColor = isVip ? AppTheme.amber : const Color(0xFFFAF9F5);
+                  bg = AppTheme.surfaceAlt;
+                  border = isVip ? AppTheme.emeraldBorder : AppTheme.border;
+                  textColor = isVip ? AppTheme.emerald : AppTheme.inkPrimary;
                 } else if (s.status == 'HELD') {
-                  bg = AppTheme.amber.withValues(alpha: 0.18);
-                  border = AppTheme.amber.withValues(alpha: 0.6);
+                  bg = AppTheme.amberTint;
+                  border = AppTheme.amber.withValues(alpha: 0.35);
                   textColor = AppTheme.amber;
                 } else if (s.status == 'SOLD') {
-                  bg = const Color(0xFF1E1D1B);
-                  border = const Color(0xFF252422);
-                  textColor = const Color(0xFF55534F);
+                  bg = AppTheme.canvasMuted;
+                  border = AppTheme.borderSubtle;
+                  textColor = AppTheme.inkDim;
                 } else if (s.status == 'BLOCKED') {
-                  bg = const Color(0xFF191918);
-                  border = const Color(0xFF2C2B29);
-                  textColor = const Color(0xFF3F3E3B);
+                  bg = AppTheme.coralTint;
+                  border = AppTheme.coral.withValues(alpha: 0.35);
+                  textColor = AppTheme.coral.withValues(alpha: 0.8);
                 }
 
                 return GestureDetector(
@@ -382,7 +379,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text('Maximum 6 seats per order limit reached.'),
-                                  backgroundColor: AppTheme.inkPrimary,
+                                  backgroundColor: AppTheme.obsidianInk,
                                 ),
                               );
                             } else {
@@ -405,12 +402,10 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                     ),
                     child: Text(
                       '${s.seatNumber}',
-                      style: AppTheme.tabular(
-                        TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
-                        ),
+                      style: AppTheme.monoTabular(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
                       ),
                     ),
                   ),
@@ -427,17 +422,20 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: const Color(0xFF21201E),
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        border: Border(top: BorderSide(color: AppTheme.borderSubtle, width: 1)),
+      ),
       child: const Wrap(
         spacing: 14,
         runSpacing: 6,
         alignment: WrapAlignment.center,
         children: [
-          _LegendItem(color: Color(0xFF262523), border: Color(0xFF4A4845), label: 'Standard'),
-          _LegendItem(color: Color(0xFF262523), border: AppTheme.amber, label: 'VIP Seat'),
-          _LegendItem(color: AppTheme.crimson, border: Color(0xFFE05A47), label: 'Selected'),
-          _LegendItem(color: Color(0xFF3B2F16), border: AppTheme.amber, label: 'Held'),
-          _LegendItem(color: Color(0xFF1E1D1B), border: Color(0xFF252422), label: 'Sold'),
+          _LegendItem(color: AppTheme.surfaceAlt, border: AppTheme.border, label: 'Standard'),
+          _LegendItem(color: AppTheme.emeraldTint, border: AppTheme.emeraldBorder, label: 'VIP Seat'),
+          _LegendItem(color: AppTheme.emerald, border: AppTheme.emeraldHover, label: 'Selected'),
+          _LegendItem(color: AppTheme.amberTint, border: AppTheme.amber, label: 'Held'),
+          _LegendItem(color: AppTheme.canvasMuted, border: AppTheme.borderSubtle, label: 'Sold'),
         ],
       ),
     );
@@ -447,8 +445,8 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
       decoration: const BoxDecoration(
-        color: Color(0xFF21201E),
-        border: Border(top: BorderSide(color: Color(0xFF2C2B29), width: 1)),
+        color: AppTheme.glassSurface,
+        border: Border(top: BorderSide(color: AppTheme.borderGlass, width: 1)),
       ),
       child: SafeArea(
         child: Row(
@@ -461,17 +459,15 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                 children: [
                   Text(
                     '${_selectedIds.length} / 6 seats selected',
-                    style: const TextStyle(color: Color(0xFFA3A09A), fontSize: 12, fontWeight: FontWeight.w500),
+                    style: const TextStyle(color: AppTheme.inkMuted, fontSize: 12, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'MYR ${_totalPrice.toStringAsFixed(2)}',
-                    style: AppTheme.tabular(
-                      const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFFAF9F5),
-                      ),
+                    style: AppTheme.monoTabular(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.inkPrimary,
                     ),
                   ),
                 ],
@@ -481,8 +477,8 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
             ElevatedButton(
               onPressed: (_selectedIds.isEmpty || _submitting) ? null : _lockSeatsAndCheckout,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.crimson,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.emerald,
+                foregroundColor: AppTheme.obsidianInk,
                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
               ),
@@ -490,9 +486,9 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                   ? const SizedBox(
                       height: 18,
                       width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk),
                     )
-                  : const Text('Lock Seats & Checkout'),
+                  : const Text('Lock Seats & Checkout', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -523,7 +519,7 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 5),
-        Text(label, style: const TextStyle(color: Color(0xFFA3A09A), fontSize: 11)),
+        Text(label, style: const TextStyle(color: AppTheme.inkMuted, fontSize: 11)),
       ],
     );
   }
