@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
@@ -260,161 +261,46 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
           ? const Center(child: CircularProgressIndicator(color: AppTheme.emerald))
           : Column(
               children: [
-                // Micro-curve Cinema Screen Indicator & Stage Bottom Plate
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppTheme.slotRecessed,
-                    border: Border.all(color: AppTheme.borderSubtle, width: 1),
-                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 140,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: AppTheme.emerald.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'SCREEN // FRONT STAGE',
-                        style: AppTheme.eyebrow(fontSize: 11, color: AppTheme.inkMuted),
-                      ),
-                    ],
-                  ),
-                ),
-                // Interactive Seat Map Grid
                 Expanded(
                   child: InteractiveViewer(
-                    boundaryMargin: const EdgeInsets.all(20),
-                    minScale: 0.7,
-                    maxScale: 2.2,
+                    boundaryMargin: const EdgeInsets.all(40),
+                    minScale: 0.5,
+                    maxScale: 3.5,
                     child: Center(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.vertical,
-                          child: _buildGrid(_seatMap!),
+                      child: SizedBox(
+                        width: 1120,
+                        height: 720,
+                        child: CustomPaint(
+                          painter: PolarSeatMapPainter(
+                            seatMap: _seatMap!,
+                            selectedIds: _selectedIds,
+                            onSeatTap: (seat) {
+                              setState(() {
+                                final id = seat.showtimeSeatId;
+                                if (_selectedIds.contains(id)) {
+                                  _selectedIds.remove(id);
+                                } else if (_selectedIds.length >= 6) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Maximum 6 seats per order limit reached.'),
+                                      backgroundColor: AppTheme.obsidianInk,
+                                    ),
+                                  );
+                                } else {
+                                  _selectedIds.add(id);
+                                }
+                              });
+                            },
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-                // 5-state Legend Bar
                 _buildLegend(),
-                // Bottom Floating Tray
                 _buildBottomBar(),
               ],
             ),
-    );
-  }
-
-  Widget _buildGrid(SeatMapModel map) {
-    final byRow = <String, List<ShowtimeSeatModel>>{};
-    for (final s in map.seats) {
-      byRow.putIfAbsent(s.rowLabel, () => []).add(s);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: byRow.entries.map((entry) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 26,
-                child: Text(
-                  entry.key,
-                  style: AppTheme.eyebrow(fontSize: 12, color: AppTheme.inkMuted),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(width: 4),
-              ...entry.value.map((s) {
-                final selected = _selectedIds.contains(s.showtimeSeatId);
-                final isAvail = s.status == 'AVAILABLE';
-                final isVip = s.seatZone == 'VIP';
-
-                Color bg = AppTheme.surface;
-                Color border = AppTheme.borderStrong;
-                Color textColor = AppTheme.inkSecondary;
-
-                if (selected) {
-                  bg = AppTheme.emerald;
-                  border = AppTheme.emeraldHover;
-                  textColor = AppTheme.obsidianInk;
-                } else if (isAvail) {
-                  bg = AppTheme.surfaceAlt;
-                  border = isVip ? AppTheme.emeraldBorder : AppTheme.border;
-                  textColor = isVip ? AppTheme.emerald : AppTheme.inkPrimary;
-                } else if (s.status == 'HELD') {
-                  bg = AppTheme.amberTint;
-                  border = AppTheme.amber.withValues(alpha: 0.35);
-                  textColor = AppTheme.amber;
-                } else if (s.status == 'SOLD') {
-                  bg = AppTheme.canvasMuted;
-                  border = AppTheme.borderSubtle;
-                  textColor = AppTheme.inkDim;
-                } else if (s.status == 'BLOCKED') {
-                  bg = AppTheme.coralTint;
-                  border = AppTheme.coral.withValues(alpha: 0.35);
-                  textColor = AppTheme.coral.withValues(alpha: 0.8);
-                }
-
-                return GestureDetector(
-                  onTap: !isAvail
-                      ? null
-                      : () {
-                          setState(() {
-                            if (selected) {
-                              _selectedIds.remove(s.showtimeSeatId);
-                            } else if (_selectedIds.length >= 6) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Maximum 6 seats per order limit reached.'),
-                                  backgroundColor: AppTheme.obsidianInk,
-                                ),
-                              );
-                            } else {
-                              _selectedIds.add(s.showtimeSeatId);
-                            }
-                          });
-                        },
-                  child: Container(
-                    width: 38,
-                    height: 34,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 2),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: bg,
-                      border: Border.all(
-                        color: border,
-                        width: isVip && isAvail && !selected ? 1.5 : 1,
-                      ),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '${s.seatNumber}',
-                      style: AppTheme.monoTabular(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: textColor,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
-        );
-      }).toList(),
     );
   }
 
@@ -494,6 +380,169 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
         ),
       ),
     );
+  }
+}
+
+class PolarSeatMapPainter extends CustomPainter {
+  final SeatMapModel seatMap;
+  final Set<String> selectedIds;
+  final ValueChanged<ShowtimeSeatModel> onSeatTap;
+
+  PolarSeatMapPainter({
+    required this.seatMap,
+    required this.selectedIds,
+    required this.onSeatTap,
+  });
+
+  @override
+  bool shouldRepaint(covariant PolarSeatMapPainter oldDelegate) {
+    return oldDelegate.seatMap != seatMap || oldDelegate.selectedIds != selectedIds;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    const cy = -160.0;
+
+    // Draw Screen Arc
+    final screenPaint = Paint()
+      ..color = const Color(0xFF34D399)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round;
+
+    final screenRect = Rect.fromCircle(center: Offset(cx, cy), radius: 330);
+    canvas.drawArc(screenRect, math.pi * 0.73, math.pi * 0.54, false, screenPaint);
+
+    // Screen text
+    final textPainter = TextPainter(
+      text: const TextSpan(
+        text: 'S C R E E N',
+        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, letterSpacing: 3, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    textPainter.paint(canvas, Offset(cx - textPainter.width / 2, cy + 345));
+
+    // Group seats by row
+    final byRow = <String, List<ShowtimeSeatModel>>{};
+    for (final s in seatMap.seats) {
+      byRow.putIfAbsent(s.rowLabel, () => []).add(s);
+    }
+
+    final rowKeys = byRow.keys.toList()..sort();
+    for (int rIdx = 0; rIdx < rowKeys.length; rIdx++) {
+      final rKey = rowKeys[rIdx];
+      final seatsInRow = byRow[rKey]!
+        ..sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
+      final rVal = 445.0 + rIdx * 48.0;
+
+      final n = seatsInRow.length;
+      final leftCount = (n * 4 / 18).round().clamp(2, 6);
+      final rightCount = (n * 4 / 18).round().clamp(2, 6);
+      final centerCount = n - leftCount - rightCount;
+
+      for (int sIdx = 0; sIdx < n; sIdx++) {
+        final seat = seatsInRow[sIdx];
+        double thetaDeg = 0.0;
+
+        if (sIdx < leftCount) {
+          // Left wing: -33 to -23.1
+          final t = leftCount > 1 ? sIdx / (leftCount - 1) : 0.0;
+          thetaDeg = -33.0 + t * 9.9;
+        } else if (sIdx < leftCount + centerCount) {
+          // Center: -17.5 to +17.5
+          final cIdx = sIdx - leftCount;
+          final t = centerCount > 1 ? cIdx / (centerCount - 1) : 0.5;
+          thetaDeg = -17.5 + t * 35.0;
+        } else {
+          // Right wing: +23.1 to +33
+          final rIdxIn = sIdx - leftCount - centerCount;
+          final t = rightCount > 1 ? rIdxIn / (rightCount - 1) : 0.0;
+          thetaDeg = 23.1 + t * 9.9;
+        }
+
+        final rad = thetaDeg * math.pi / 180.0;
+        final x = cx + rVal * math.sin(rad);
+        final y = cy + rVal * math.cos(rad);
+
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(-rad);
+
+        final isSelected = selectedIds.contains(seat.showtimeSeatId);
+        final isAvail = seat.status == 'AVAILABLE';
+        final isVip = seat.seatZone == 'VIP';
+
+        Color seatBg = const Color(0xFF0F172A);
+        Color seatBorder = const Color(0xFF334155);
+        Color textCol = const Color(0xFF94A3B8);
+
+        if (isSelected) {
+          seatBg = const Color(0xFF34D399);
+          seatBorder = const Color(0xFF6EE7B7);
+          textCol = const Color(0xFF020617);
+        } else if (isAvail) {
+          seatBg = const Color(0xFF131E35);
+          seatBorder = isVip ? const Color(0xFF34D399) : const Color(0xFF475569);
+          textCol = isVip ? const Color(0xFF34D399) : const Color(0xFFCBD5E1);
+        } else if (seat.status == 'HELD') {
+          seatBg = const Color(0x33F59E0B);
+          seatBorder = const Color(0xFFF59E0B);
+          textCol = const Color(0xFFF59E0B);
+        } else if (seat.status == 'SOLD') {
+          seatBg = const Color(0xFF0D1424);
+          seatBorder = const Color(0xFF1E293B);
+          textCol = const Color(0xFF334155);
+        }
+
+        final rect = Rect.fromCenter(center: Offset.zero, width: 26, height: 24);
+        final rRect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
+
+        final paintBg = Paint()
+          ..color = seatBg
+          ..style = PaintingStyle.fill;
+        final paintBorder = Paint()
+          ..color = seatBorder
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (isVip && isAvail && !isSelected) ? 1.5 : 1.0;
+
+        canvas.drawRRect(rRect, paintBg);
+        canvas.drawRRect(rRect, paintBorder);
+
+        // Seat Number Text
+        final numPainter = TextPainter(
+          text: TextSpan(
+            text: '${seat.seatNumber}',
+            style: TextStyle(color: textCol, fontSize: 10, fontWeight: FontWeight.w700),
+          ),
+          textDirection: TextDirection.ltr,
+        );
+        numPainter.layout();
+        numPainter.paint(canvas, Offset(-numPainter.width / 2, -numPainter.height / 2));
+
+        canvas.restore();
+      }
+
+      // Row labels at outer ends
+      for (final sign in [-1.0, 1.0]) {
+        final edgeDeg = sign * 36.5;
+        final edgeRad = edgeDeg * math.pi / 180.0;
+        final ex = cx + rVal * math.sin(edgeRad);
+        final ey = cy + rVal * math.cos(edgeRad);
+
+        final rowPainter = TextPainter(
+          text: TextSpan(
+            text: rKey,
+            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+          textDirection: TextDirection.ltr,
+        );
+        rowPainter.layout();
+        rowPainter.paint(canvas, Offset(ex - rowPainter.width / 2, ey - rowPainter.height / 2));
+      }
+    }
   }
 }
 

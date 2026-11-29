@@ -390,7 +390,7 @@ function initSidebarAndCommandPalette() {
 
     // Quick Navigation & Actions (Zero-Emoji Vector Clean)
     const quickActions = [
-      { type: "ACTION", title: "Switch to Movies & AI Tab", tab: "moviesTab" },
+      { type: "ACTION", title: "Switch to Movies & CineAI Tab", tab: "moviesTab" },
       { type: "ACTION", title: "Switch to Cinemas & Halls Tab", tab: "auditoriumsTab" },
       { type: "ACTION", title: "Switch to Showtimes & Seats Tab", tab: "showtimesTab" },
       { type: "ACTION", title: "Switch to Cinema Orders Ledger", tab: "ordersTab" },
@@ -512,18 +512,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = $("createMovieForm");
     const titleInput = form.querySelector('[name="title"]');
     const title = titleInput ? titleInput.value.trim() : "";
-    if (!title) return showToast("Enter a Movie Title first, then click AI Auto-Fill!", "error");
+    if (!title) return showToast("Enter a Movie Title first, then click CineAI Auto-Fill!", "error");
 
-    const modelSel = $("aiModelSelect");
-    const model = modelSel ? modelSel.value : "gemini-3.5-flash-lite";
     const btn = $("aiAutofillBtn");
     btn.disabled = true;
-    btn.textContent = "Thinking...";
+    btn.textContent = "CineAI is fetching film metadata...";
     try {
-      const res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
-        method: "POST",
-        body: JSON.stringify({ title, model }),
-      });
+      let res;
+      try {
+        res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
+          method: "POST",
+          body: JSON.stringify({ title, model: "gemini-4-hydrogen" }),
+        });
+      } catch (_) {
+        try {
+          res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
+            method: "POST",
+            body: JSON.stringify({ title, model: "gemini-3.5-flash" }),
+          });
+        } catch (_) {
+          res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
+            method: "POST",
+            body: JSON.stringify({ title }),
+          });
+        }
+      }
       const cfg = res.config || {};
       const setVal = (name, val) => {
         const el = form.querySelector(`[name="${name}"]`);
@@ -534,12 +547,13 @@ document.addEventListener("DOMContentLoaded", () => {
       setVal("rating", cfg.rating);
       setVal("language", cfg.language);
       setVal("duration_minutes", cfg.duration_minutes);
-      showToast(`${res.reply || "Auto-filled!"} (${res.model_used || model})`);
+      const nowTime = new Date().toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false });
+      showToast(`${res.reply || "Auto-filled!"} · ${nowTime}`);
     } catch (err) {
       showToast(err.message, "error");
     } finally {
       btn.disabled = false;
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> AI Auto-Fill`;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> CineAI Auto-Fill`;
     }
   });
 

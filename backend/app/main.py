@@ -1,7 +1,8 @@
+import logging
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from app.api.internal.ops import router as ops_router
 from app.api.v1.admin import router as admin_router
@@ -13,14 +14,24 @@ from app.api.v1.bookmarks import router as bookmarks_router
 from app.api.v1.orders import router as orders_router
 from app.core.config import get_settings
 
+logger = logging.getLogger("uvicorn.error")
 settings = get_settings()
 
 app = FastAPI(
     title="Megacine Malaysia API",
-    version="1.1.3",
+    version="1.1.5",
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.exception("Global unhandled exception on path: %s", request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error: {type(exc).__name__}: {str(exc)}"},
+    )
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,4 +58,4 @@ if ADMIN_WEB_DIR.is_dir():
 
 @app.get("/", include_in_schema=False)
 async def root_redirect() -> RedirectResponse:
-    return RedirectResponse(url="/admin/?v=5" if ADMIN_WEB_DIR.is_dir() else "/docs")
+    return RedirectResponse(url="/admin/?v=7" if ADMIN_WEB_DIR.is_dir() else "/docs")
