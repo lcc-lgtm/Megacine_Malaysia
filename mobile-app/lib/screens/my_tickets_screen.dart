@@ -31,13 +31,15 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   Color _statusColor(String status) {
     switch (status) {
       case 'CONFIRMED':
-        return Colors.green.shade700;
+        return AppTheme.emerald;
       case 'PENDING_PAYMENT':
         return AppTheme.amber;
       case 'REFUNDED':
-        return AppTheme.inkSecondary;
+      case 'CANCELLED':
+      case 'EXPIRED':
+        return AppTheme.inkMuted;
       default:
-        return AppTheme.crimson;
+        return AppTheme.coral;
     }
   }
 
@@ -45,10 +47,14 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Tickets & Orders'),
+        title: Row(
+          children: [
+            Text('WALLET // BOOKINGS', style: AppTheme.eyebrow(fontSize: 14, color: AppTheme.inkPrimary)),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, size: 20, color: AppTheme.inkPrimary),
             tooltip: 'Refresh Orders',
             onPressed: _reload,
           ),
@@ -56,7 +62,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       ),
       body: Column(
         children: [
-          // Filter Chips Header
+          // Filter Chips Header (PulseGate dark-first style)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             color: AppTheme.canvasMuted,
@@ -64,37 +70,44 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildFilterChip('ALL', 'All Orders'),
+                  _buildFilterChip('ALL', 'ALL'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('CONFIRMED', 'Confirmed'),
+                  _buildFilterChip('CONFIRMED', 'CONFIRMED'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('PENDING_PAYMENT', 'Pending'),
+                  _buildFilterChip('PENDING_PAYMENT', 'PENDING'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('REFUNDED', 'Refunded'),
+                  _buildFilterChip('REFUNDED', 'REFUNDED'),
                 ],
               ),
             ),
           ),
           Expanded(
             child: RefreshIndicator(
-              color: AppTheme.crimson,
+              color: AppTheme.obsidianInk,
+              backgroundColor: AppTheme.emerald,
               onRefresh: () async => _reload(),
               child: FutureBuilder<List<OrderModel>>(
                 future: _ordersFuture,
                 builder: (context, snap) {
                   if (snap.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator(color: AppTheme.emerald));
                   }
                   if (snap.hasError) {
                     return ListView(
                       padding: const EdgeInsets.all(32),
                       children: [
                         const SizedBox(height: 60),
-                        const Center(child: Icon(Icons.error_outline, size: 48, color: AppTheme.crimson)),
+                        const Center(child: Icon(Icons.error_outline, size: 48, color: AppTheme.coral)),
                         const SizedBox(height: 16),
                         Text('Failed to load orders: ${snap.error}', textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.inkSecondary)),
                         const SizedBox(height: 16),
-                        Center(child: ElevatedButton(onPressed: _reload, child: const Text('Retry'))),
+                        Center(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.emerald, foregroundColor: AppTheme.obsidianInk),
+                            onPressed: _reload,
+                            child: const Text('Retry'),
+                          ),
+                        ),
                       ],
                     );
                   }
@@ -155,7 +168,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                             decoration: BoxDecoration(
                               color: AppTheme.surface,
                               borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                              border: Border.all(color: AppTheme.border),
+                              border: Border.all(color: AppTheme.borderCrisp, width: 1),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +179,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                     Expanded(
                                       child: Text(
                                         'Order #${o.orderNo}',
-                                        style: AppTheme.tabular(const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppTheme.inkPrimary)),
+                                        style: AppTheme.monoTabular(fontWeight: FontWeight.w700, fontSize: 15, color: AppTheme.inkPrimary),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -180,7 +193,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                       ),
                                       child: Text(
                                         o.status,
-                                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusCol),
+                                        style: AppTheme.monoTabular(fontSize: 10, fontWeight: FontWeight.w700, color: statusCol),
                                       ),
                                     ),
                                   ],
@@ -199,7 +212,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                     ),
                                     Text(
                                       'MYR ${o.totalAmount.toStringAsFixed(2)}',
-                                      style: AppTheme.tabular(const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.crimson, fontSize: 14)),
+                                      style: AppTheme.monoTabular(fontWeight: FontWeight.w700, color: AppTheme.emerald, fontSize: 14),
                                     ),
                                   ],
                                 ),
@@ -213,9 +226,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                     ),
                                     const Row(
                                       children: [
-                                        Text('View Ticket', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.crimson)),
+                                        Text('View Ticket', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.emerald)),
                                         SizedBox(width: 4),
-                                        Icon(Icons.chevron_right, size: 16, color: AppTheme.crimson),
+                                        Icon(Icons.chevron_right, size: 16, color: AppTheme.emerald),
                                       ],
                                     ),
                                   ],
@@ -239,12 +252,13 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   Widget _buildFilterChip(String key, String label) {
     final selected = _filterStatus == key;
     return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+      label: Text(label, style: AppTheme.monoTabular(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? AppTheme.obsidianInk : AppTheme.inkSecondary)),
       selected: selected,
-      selectedColor: AppTheme.crimsonTint,
+      selectedColor: AppTheme.emerald,
       backgroundColor: AppTheme.surface,
-      labelStyle: TextStyle(color: selected ? AppTheme.crimson : AppTheme.inkSecondary),
-      side: BorderSide(color: selected ? AppTheme.crimson : AppTheme.border),
+      labelStyle: TextStyle(color: selected ? AppTheme.obsidianInk : AppTheme.inkSecondary),
+      side: BorderSide(color: selected ? AppTheme.emerald : AppTheme.border),
+      showCheckmark: false,
       onSelected: (_) => setState(() => _filterStatus = key),
     );
   }

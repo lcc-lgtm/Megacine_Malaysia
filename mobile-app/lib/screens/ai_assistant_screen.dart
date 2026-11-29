@@ -123,43 +123,52 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.auto_awesome, size: 20, color: AppTheme.crimson),
-            const SizedBox(width: 8),
-            const Text('English Cinema Concierge'),
-          ],
-        ),
-        actions: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-            decoration: BoxDecoration(
-              color: AppTheme.canvasMuted,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedModel,
-                dropdownColor: AppTheme.surface,
-                icon: const Icon(Icons.arrow_drop_down, size: 18, color: AppTheme.inkPrimary),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
-                items: _models
-                    .map((m) => DropdownMenuItem(value: m, child: Text(m, style: const TextStyle(fontSize: 12))))
-                    .toList(),
-                onChanged: (v) => setState(() { _selectedModel = v ?? _selectedModel; }),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ColorFilter.mode(Colors.transparent, BlendMode.srcOver), // Glass backdrop
+            child: AppBar(
+              backgroundColor: AppTheme.glassSurface,
+              title: Row(
+                children: [
+                  const Icon(Icons.auto_awesome, size: 20, color: AppTheme.emerald),
+                  const SizedBox(width: 8),
+                  Text('AI // CONCIERGE', style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary)),
+                ],
               ),
+              actions: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                  margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.slotRecessed,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedModel,
+                      dropdownColor: AppTheme.surface,
+                      icon: const Icon(Icons.arrow_drop_down, size: 18, color: AppTheme.inkPrimary),
+                      style: AppTheme.monoTabular(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
+                      items: _models
+                          .map((m) => DropdownMenuItem(value: m, child: Text(m, style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.inkPrimary))))
+                          .toList(),
+                      onChanged: (v) => setState(() { _selectedModel = v ?? _selectedModel; }),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
       body: Column(
         children: [
-          // Quick prompt chips
+          // Quick prompt chips header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             color: AppTheme.canvasMuted,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -199,7 +208,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.crimson)),
+                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.emerald)),
                           SizedBox(width: 10),
                           Text('Gemini AI is analyzing...', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                         ],
@@ -216,9 +225,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: msg.isUser ? AppTheme.inkPrimary : AppTheme.surface,
+                      color: msg.isUser ? const Color(0x1F34D399) : AppTheme.surface, // 12% translucent emerald for user
                       borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                      border: msg.isUser ? null : Border.all(color: AppTheme.border),
+                      border: Border.all(
+                        color: msg.isUser ? const Color(0x4034D399) : AppTheme.borderCrisp, // 25% emerald border for user
+                        width: 1,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +240,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.4,
-                            color: msg.isUser ? Colors.white : AppTheme.inkPrimary,
+                            color: AppTheme.inkPrimary,
                           ),
                         ),
                         if (msg.modelUsed != null) ...[
@@ -236,68 +248,80 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.bolt, size: 12, color: msg.isUser ? AppTheme.amber : AppTheme.crimson),
+                              const Icon(Icons.bolt, size: 12, color: AppTheme.emerald),
                               const SizedBox(width: 4),
                               Text(
                                 'Engine: ${msg.modelUsed}',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: msg.isUser ? Colors.white70 : AppTheme.inkMuted,
-                                ),
+                                style: AppTheme.monoTabular(fontSize: 10, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
                               ),
                             ],
                           ),
                         ],
                         if (msg.movies.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          ...msg.movies.map((m) => Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => FilmDetailScreen(
-                                        movie: m,
-                                        initiallyBookmarked: widget.bookmarkedIds.contains(m.id),
+                          const SizedBox(height: 10),
+                          const Divider(color: AppTheme.borderSubtle),
+                          const SizedBox(height: 6),
+                          Text('RECOMMENDED MOVIES', style: AppTheme.eyebrow(fontSize: 10, color: AppTheme.emerald)),
+                          const SizedBox(height: 6),
+                          SizedBox(
+                            height: 90,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: msg.movies.length,
+                              itemBuilder: (_, mIdx) {
+                                final mov = msg.movies[mIdx];
+                                return Container(
+                                  width: 70,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.surfaceAlt,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: AppTheme.border),
+                                  ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => FilmDetailScreen(
+                                            movie: mov,
+                                            initiallyBookmarked: widget.bookmarkedIds.contains(mov.id),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Image.network(
+                                            mov.posterUrl ?? '',
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, _, _) => const Icon(Icons.movie, color: AppTheme.inkMuted),
+                                          ),
+                                          Positioned(
+                                            bottom: 0, left: 0, right: 0,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(2),
+                                              color: Colors.black54,
+                                              child: Text(
+                                                mov.title,
+                                                style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w600),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.canvasMuted,
-                                      borderRadius: BorderRadius.circular(AppTheme.radiusInner),
-                                      border: Border.all(color: AppTheme.border),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.movie_creation_outlined, size: 20, color: AppTheme.crimson),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                m.title,
-                                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.inkPrimary),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '${m.genre ?? "Cinema"} • ${m.durationMinutes}m',
-                                                style: const TextStyle(fontSize: 11, color: AppTheme.inkSecondary),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const Icon(Icons.chevron_right, size: 18, color: AppTheme.inkSecondary),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              )),
+                                );
+                              },
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -306,45 +330,57 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               },
             ),
           ),
-          // Input bar with SafeArea
-          SafeArea(
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: const BoxDecoration(
-                color: AppTheme.surface,
-                border: Border(top: BorderSide(color: AppTheme.border)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _ctrl,
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: const InputDecoration(
-                        hintText: 'Ask concierge about films, showtimes, or rules...',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          // Input Bar with Glass backdrop
+          ClipRect(
+            child: BackdropFilter(
+              filter: ColorFilter.mode(Colors.transparent, BlendMode.srcOver),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                decoration: BoxDecoration(
+                  color: AppTheme.glassSurface,
+                  border: const Border(top: BorderSide(color: AppTheme.border)),
+                ),
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.slotRecessed,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.border),
+                          ),
+                          child: TextField(
+                            controller: _ctrl,
+                            style: const TextStyle(fontSize: 14, color: AppTheme.inkPrimary),
+                            decoration: const InputDecoration(
+                              hintText: 'Ask Gemini AI concierge anything...',
+                              hintStyle: TextStyle(color: AppTheme.inkDim, fontSize: 13),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            ),
+                            onSubmitted: _send,
+                          ),
+                        ),
                       ),
-                      onSubmitted: _send,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.crimson,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.emerald,
+                            foregroundColor: AppTheme.obsidianInk,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: () => _send(_ctrl.text),
+                          child: const Icon(Icons.arrow_upward, size: 22),
+                        ),
                       ),
-                      onPressed: _thinking ? null : () => _send(_ctrl.text),
-                      child: const Icon(Icons.send_rounded, size: 20, color: Colors.white),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

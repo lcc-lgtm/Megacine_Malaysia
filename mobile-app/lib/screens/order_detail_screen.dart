@@ -81,26 +81,40 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Future<void> _requestRefund() async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
-        title: const Text('Request Full Refund', style: TextStyle(color: AppTheme.inkPrimary, fontWeight: FontWeight.w700)),
-        content: const Text(
-          'Are you sure you want to request a full refund? Seats will be released immediately. Allowed up to 60 minutes before showtime.',
-          style: TextStyle(color: AppTheme.inkSecondary, height: 1.4),
+      builder: (ctx) => BackdropFilter(
+        filter: ColorFilter.mode(Colors.black.withValues(alpha: 0.6), BlendMode.darken),
+        child: AlertDialog(
+          backgroundColor: AppTheme.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            side: const BorderSide(color: AppTheme.border, width: 1),
+          ),
+          title: Text(
+            'REQUEST FULL REFUND',
+            style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.coral, letterSpacing: 1.5),
+          ),
+          content: const Text(
+            'Are you sure you want to request a full refund? Seats will be released immediately. Allowed up to 60 minutes before showtime.',
+            style: TextStyle(color: AppTheme.inkSecondary, height: 1.4, fontSize: 13),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel', style: TextStyle(color: AppTheme.inkSecondary)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.coral.withValues(alpha: 0.15),
+                foregroundColor: AppTheme.coral,
+                side: const BorderSide(color: AppTheme.coral),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirm Refund', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.inkSecondary)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.crimson),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm Refund'),
-          ),
-        ],
       ),
     );
     if (confirm != true) return;
@@ -113,7 +127,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Order successfully refunded and seats released.'),
-          backgroundColor: AppTheme.inkPrimary,
+          backgroundColor: AppTheme.surfaceAlt,
         ),
       );
       _reload();
@@ -122,7 +136,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: AppTheme.crimson,
+          backgroundColor: AppTheme.coral,
         ),
       );
     } finally {
@@ -133,13 +147,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Color _statusColor(String status) {
     switch (status) {
       case 'CONFIRMED':
-        return Colors.green.shade700;
+        return AppTheme.emerald;
       case 'PENDING_PAYMENT':
         return AppTheme.amber;
       case 'REFUNDED':
-        return AppTheme.inkSecondary;
+      case 'CANCELLED':
+      case 'EXPIRED':
+        return AppTheme.inkMuted;
       default:
-        return AppTheme.crimson;
+        return AppTheme.coral;
     }
   }
 
@@ -147,10 +163,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order & Perforated Ticket'),
+        title: Row(
+          children: [
+            Text('TICKET // MANIFEST', style: AppTheme.eyebrow(fontSize: 14, color: AppTheme.inkPrimary)),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, size: 20, color: AppTheme.inkPrimary),
             tooltip: 'Refresh Order',
             onPressed: _reload,
           ),
@@ -160,7 +180,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(color: AppTheme.emerald));
           }
           if (snap.hasError) {
             return Center(
@@ -169,11 +189,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline, size: 48, color: AppTheme.crimson),
+                    const Icon(Icons.error_outline, size: 48, color: AppTheme.coral),
                     const SizedBox(height: 12),
                     Text('Failed to load order: ${snap.error}', textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.inkSecondary)),
                     const SizedBox(height: 16),
-                    ElevatedButton(onPressed: _reload, child: const Text('Retry')),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.emerald,
+                        foregroundColor: AppTheme.obsidianInk,
+                      ),
+                      onPressed: _reload,
+                      child: const Text('Retry'),
+                    ),
                   ],
                 ),
               ),
@@ -183,17 +210,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           final order = snap.data!;
           final seatsSummary = order.items.map((e) => e.label).join(', ');
           final statusCol = _statusColor(order.status);
+          final isConfirmed = order.status == 'CONFIRMED';
+          final isPending = order.status == 'PENDING_PAYMENT';
+          final isInactive = order.status == 'REFUNDED' || order.status == 'CANCELLED' || order.status == 'EXPIRED';
 
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Summary Card
+              // Eyebrow Header
+              Text('ORDER & PASS VERIFICATION', style: AppTheme.eyebrow(color: AppTheme.emerald)),
+              const SizedBox(height: 8),
+
+              // Summary Card (Dark-First PulseGate L1 Surface)
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderCrisp, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,7 +238,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Expanded(
                           child: Text(
                             'Order #${order.orderNo}',
-                            style: AppTheme.tabular(const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary)),
+                            style: AppTheme.monoTabular(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -212,18 +246,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: statusCol.withValues(alpha: 0.12),
+                            color: statusCol.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: statusCol.withValues(alpha: 0.4)),
+                            border: Border.all(color: statusCol.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             order.status,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: statusCol),
+                            style: AppTheme.monoTabular(fontSize: 11, fontWeight: FontWeight.w700, color: statusCol),
                           ),
                         ),
                       ],
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 24, color: AppTheme.borderSubtle),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -232,7 +266,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           child: Text(
                             seatsSummary.isEmpty ? 'General Admission' : seatsSummary,
                             textAlign: TextAlign.end,
-                            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.inkPrimary, fontSize: 13),
+                            style: AppTheme.monoTabular(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -246,7 +280,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         const Text('Total Amount', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                         Text(
                           'MYR ${order.totalAmount.toStringAsFixed(2)}',
-                          style: AppTheme.tabular(const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.crimson, fontSize: 15)),
+                          style: AppTheme.monoTabular(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.emerald),
                         ),
                       ],
                     ),
@@ -267,17 +301,156 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
               const SizedBox(height: 20),
 
-              if (order.status == 'PENDING_PAYMENT') ...[
+              // Perforated Electronic Ticket Cards (Paired items with tickets if available)
+              if (order.items.isNotEmpty) ...[
+                Text('PASS // QR VERIFICATION', style: AppTheme.eyebrow(color: AppTheme.inkMuted)),
+                const SizedBox(height: 8),
+                ...List.generate(order.items.length, (idx) {
+                  final item = order.items[idx];
+                  final ticket = order.tickets.length > idx ? order.tickets[idx] : null;
+                  final qrData = ticket?.qrPayload.isNotEmpty == true
+                      ? ticket!.qrPayload
+                      : 'MEGA-TICKET-${order.orderNo}-${item.label}';
+                  final ticketCode = ticket?.ticketCode.isNotEmpty == true
+                      ? ticket!.ticketCode
+                      : 'TICK-${order.orderNo}-${item.label}';
+                  final ticketStatus = ticket?.status ?? order.status;
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    height: 220,
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                      border: Border.all(color: AppTheme.borderCrisp, width: 1),
+                    ),
+                    child: Stack(
+                      children: [
+                        CustomPaint(
+                          size: const Size(double.infinity, 220),
+                          painter: _PerforatedTicketPainter(),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              // Left Info Side
+                              Expanded(
+                                flex: 7,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.emerald.withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.3)),
+                                      ),
+                                      child: Text(item.seatZone, style: AppTheme.monoTabular(fontSize: 10, color: AppTheme.emerald, fontWeight: FontWeight.w700)),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Seat: ${item.label}',
+                                      style: AppTheme.monoTabular(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.inkPrimary),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Ticket Code:',
+                                      style: AppTheme.monoTabular(fontSize: 10, color: AppTheme.inkMuted),
+                                    ),
+                                    Text(
+                                      ticketCode,
+                                      style: AppTheme.monoTabular(fontSize: 11, color: AppTheme.inkSecondary),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.verified_outlined, size: 14, color: isConfirmed ? AppTheme.emerald : AppTheme.inkMuted),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          ticketStatus,
+                                          style: AppTheme.monoTabular(fontSize: 11, fontWeight: FontWeight.w700, color: isConfirmed ? AppTheme.emerald : AppTheme.inkMuted),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              // Right QR Code Side (Cold White Pad for 100% optical scanner reliability)
+                              Expanded(
+                                flex: 5,
+                                child: Center(
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF8FAFC), // Cold white padding
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: QrImageView(
+                                          data: qrData,
+                                          version: QrVersions.auto,
+                                          size: 115.0,
+                                          dataModuleStyle: const QrDataModuleStyle(
+                                            dataModuleShape: QrDataModuleShape.square,
+                                            color: Color(0xFF020617), // Deep obsidian black dots
+                                          ),
+                                          eyeStyle: const QrEyeStyle(
+                                            eyeShape: QrEyeShape.square,
+                                            color: Color(0xFF020617),
+                                          ),
+                                        ),
+                                      ),
+                                      if (isInactive)
+                                        Container(
+                                          width: 135,
+                                          height: 135,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xD6020617), // Dark mask overlay
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              order.status,
+                                              style: AppTheme.monoTabular(fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.coral),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+
+              const SizedBox(height: 12),
+
+              // Action Bar / Refund Notice / Primary CTA
+              if (isPending) ...[
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppTheme.amberTint,
                     borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    border: Border.all(color: AppTheme.amber),
+                    border: Border.all(color: AppTheme.amber, width: 1),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.timer_outlined, color: AppTheme.amber),
+                      const Icon(Icons.timer_outlined, color: AppTheme.amber, size: 22),
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
@@ -286,174 +459,47 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                       ),
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.inkPrimary),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.emerald,
+                          foregroundColor: AppTheme.obsidianInk,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => CheckoutScreen(order: order)),
                           ).then((_) => _reload());
                         },
-                        child: const Text('Continue to Pay'),
+                        child: const Text('Pay Now', style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
-              ],
-
-              // E-Tickets Section header
-              Row(
-                children: [
-                  const Icon(Icons.confirmation_number_outlined, size: 18, color: AppTheme.crimson),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Perforated E-Tickets (${order.tickets.length})',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              if (order.tickets.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: const Text('No e-tickets generated yet for this order status.', style: TextStyle(color: AppTheme.inkSecondary)),
-                )
-              else
-                ...order.tickets.map((t) {
-                  final ticketStatusCol = t.status == 'VALID'
-                      ? Colors.green.shade700
-                      : t.status == 'USED'
-                          ? AppTheme.inkSecondary
-                          : AppTheme.crimson;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.surface,
-                          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                          border: Border.all(color: AppTheme.border),
+              ] else if (isConfirmed) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.coral,
+                          side: const BorderSide(color: AppTheme.coral),
+                          backgroundColor: AppTheme.coral.withValues(alpha: 0.08),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
                         ),
-                        child: CustomPaint(
-                          painter: _PerforatedTicketPainter(),
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Left details column
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: ticketStatusCol.withValues(alpha: 0.12),
-                                              borderRadius: BorderRadius.circular(4),
-                                            ),
-                                            child: Text(
-                                              t.status,
-                                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: ticketStatusCol),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            'Megacine Malaysia',
-                                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        'Ticket Code',
-                                        style: TextStyle(fontSize: 11, color: AppTheme.inkSecondary),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        t.ticketCode,
-                                        style: AppTheme.monoTabular(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.inkPrimary),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      const Text(
-                                        'Show at Gate',
-                                        style: TextStyle(fontSize: 11, color: AppTheme.inkSecondary),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      const Text(
-                                        'Present this QR code scanner at auditorium entrance.',
-                                        style: TextStyle(fontSize: 12, height: 1.3, color: AppTheme.inkSecondary),
-                                      ),
-                                      if (t.usedAt != null) ...[
-                                        const SizedBox(height: 8),
-                                        Text('Used: ${formatMYT(t.usedAt)}', style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-
-                                const SizedBox(width: 24),
-
-                                // Right QR code column (forced white background)
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: AppTheme.border),
-                                      ),
-                                      child: QrImageView(
-                                        data: t.qrPayload,
-                                        size: 110,
-                                        backgroundColor: Colors.white,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Scan Verified',
-                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        onPressed: _refunding ? null : _requestRefund,
+                        icon: _refunding
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.coral))
+                            : const Icon(Icons.undo_outlined, size: 18),
+                        label: Text(_refunding ? 'Processing Refund...' : 'Request Full Refund', style: const TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ),
-                  );
-                }),
-
-              if (order.status == 'CONFIRMED') ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.crimson,
-                    side: const BorderSide(color: AppTheme.crimson),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  icon: const Icon(Icons.replay_rounded),
-                  label: _refunding ? const Text('Processing Refund...') : const Text('Request Full Refund (>= 60m before)'),
-                  onPressed: _refunding ? null : _requestRefund,
+                  ],
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Note: Refunds are permitted up to 60 minutes prior to scheduled showtime start. Seats are immediately released back to inventory.',
+                  'Full refund allowed up to 60 minutes prior to showtime. Seats released immediately.',
+                  style: TextStyle(fontSize: 11, color: AppTheme.inkMuted),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: AppTheme.inkMuted, height: 1.3),
                 ),
               ],
             ],

@@ -38,10 +38,11 @@ class AppTheme {
   static const Color coral = Color(0xFFF87171);
   static const Color coralTint = Color(0x26F87171);
 
-  // Legacy aliases mapped to PulseGate equivalents for transition safety
+  // Transition aliases mapped to emerald / coral for backward compatibility across batches
   static const Color crimson = emerald;
   static const Color crimsonPressed = emeraldHover;
   static const Color crimsonTint = emeraldTint;
+
   static const Color darkStage = Color(0xFF090D16);
   static const Color darkStageBorder = Color(0xFF1E293B);
 
@@ -150,134 +151,6 @@ class AppTheme {
           side: const BorderSide(color: borderCrisp, width: 1),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: glassSurface,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: emeraldTint,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? emerald : inkMuted,
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: selected ? emerald : inkMuted,
-            size: 22,
-          );
-        }),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: emerald,
-          foregroundColor: obsidianInk,
-          disabledBackgroundColor: borderSubtle,
-          disabledForegroundColor: inkDim,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusInner),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: emerald,
-          foregroundColor: obsidianInk,
-          disabledBackgroundColor: borderSubtle,
-          disabledForegroundColor: inkDim,
-          elevation: 0,
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusInner),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: inkPrimary,
-          backgroundColor: surface,
-          side: const BorderSide(color: borderCrisp, width: 1),
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusInner),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: emerald,
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: slotRecessed,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusInner),
-          borderSide: const BorderSide(color: borderCrisp, width: 1),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusInner),
-          borderSide: const BorderSide(color: borderCrisp, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusInner),
-          borderSide: const BorderSide(color: emerald, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusInner),
-          borderSide: const BorderSide(color: coral, width: 1),
-        ),
-        labelStyle: const TextStyle(color: inkMuted),
-        hintStyle: const TextStyle(color: inkDim),
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusCard),
-          side: const BorderSide(color: borderCrisp, width: 1),
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          side: BorderSide(color: borderCrisp, width: 1),
-        ),
-      ),
     );
   }
-
-  static ThemeData get lightTheme => darkTheme;
 }
