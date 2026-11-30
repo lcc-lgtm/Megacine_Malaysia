@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body class="admin-body">
   <!-- Collapsible Obsidian Sidebar -->
@@ -33,46 +33,43 @@
         <span>Cinemas &amp; Halls</span>
       </button>
       <button class="sidebar-nav-item" role="tab" aria-selected="false" data-tab="showtimesTab">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg>
         <span>Showtimes &amp; Seats</span>
       </button>
       <button class="sidebar-nav-item" role="tab" aria-selected="false" data-tab="ordersTab">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
         <span>Cinema Orders</span>
       </button>
     </div>
 
     <div class="sidebar-footer">
-      <div class="sidebar-role-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-        <span id="sidebarRoleText">MYT // SECURE</span>
+      <div class="sidebar-role-badge" id="sidebarRoleBadge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span id="sidebarRoleText">PULSEGATE // RBAC</span>
       </div>
     </div>
   </aside>
 
-  <!-- Main Content Wrapper -->
+  <!-- Main Workspace -->
   <div class="admin-main">
     <header class="topbar">
       <div class="topbar-left">
-        <button id="mobileSidebarToggle" class="mobile-toggle-btn" aria-label="Toggle Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        <button id="mobileSidebarToggle" class="mobile-toggle-btn" aria-label="Open Navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
         </button>
-        <div class="command-trigger-badge" id="commandPaletteTrigger" title="Open Spotlight Command Palette (Ctrl+K)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Search or jump...</span>
-          <kbd>Ctrl+K</kbd>
-        </div>
+        <button id="commandPaletteTrigger" class="command-trigger-badge" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Quick jump movies, halls, showtimes, orders...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
       </div>
       <div class="topbar-right">
-        <button id="globalRefreshBtn" class="btn btn-secondary btn-sm" title="Refresh Live Data">
-          <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+        <button id="globalRefreshBtn" class="btn btn-secondary btn-sm" type="button" title="Sync all data">
+          <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span>Sync</span>
         </button>
-        <span id="userBadge" class="user-badge hidden" aria-live="polite"></span>
-        <button id="logoutBtn" class="btn btn-secondary btn-sm hidden">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-          Logout
-        </button>
+        <span id="userBadge" class="user-badge hidden"></span>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm hidden" type="button">Sign Out</button>
       </div>
     </header>
 
@@ -80,95 +77,102 @@
       <!-- Auth Gate -->
       <section id="authSection" class="card auth-card">
         <div class="auth-header">
-          <span class="eyebrow-tag">ACCESS // ADMIN PORTAL</span>
-          <h2>Admin Sign In</h2>
-          <p class="auth-subtitle">
-            Sign in with your Supabase account. Requires <strong>CINEMA_ADMIN</strong> or <strong>PLATFORM_ADMIN</strong> role.
-          </p>
+          <span class="eyebrow-tag">MEGACINE // ADMIN GATEWAY</span>
+          <h2>Administrator Sign In</h2>
+          <p class="auth-subtitle">Authenticate with a <code>PLATFORM_ADMIN</code> or <code>CINEMA_ADMIN</code> account via Supabase JWT.</p>
         </div>
-        <form id="loginForm" novalidate>
+        <form id="loginForm" class="form-stack">
           <div class="field">
-            <label for="loginEmail">Email Address</label>
-            <input id="loginEmail" type="email" required placeholder="admin@megacine.my" autocomplete="email" />
+            <label for="loginEmail">Work Email</label>
+            <input id="loginEmail" type="email" required placeholder="admin@megacine.my" autocomplete="username" />
           </div>
           <div class="field">
             <label for="loginPassword">Password</label>
-            <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+            <input id="loginPassword" type="password" required placeholder="Enter password" autocomplete="current-password" />
           </div>
           <div class="auth-actions">
-            <button type="submit" class="btn btn-primary" id="signInSubmitBtn">Sign In</button>
-            <button type="button" id="signupBtn" class="btn btn-secondary">Register Test Account</button>
+            <button type="submit" class="btn btn-primary">Sign In to Console</button>
+            <button type="button" id="signupBtn" class="btn btn-secondary">Register Account</button>
           </div>
+          <div id="authHint" class="auth-hint"></div>
         </form>
-        <div id="authHint" class="auth-hint" aria-live="polite"></div>
       </section>
 
-      <!-- Main Dashboard -->
-      <section id="appSection" class="hidden">
-        <!-- Magic UI Bento 4-Card Live Metrics Pulse Header -->
-        <div class="bento-grid" id="bentoMetricsGrid">
-          <div class="bento-card">
+      <!-- Authenticated Workspace -->
+      <div id="appSection" class="hidden workspace-stack">
+        <!-- Context-Aware 4-Card Bento Metrics Strip -->
+        <section class="bento-grid" aria-label="Context Live Metrics">
+          <article class="bento-card focal-hero" id="bentoCardCatalog" data-jump-tab="moviesTab">
             <div class="bento-card-top">
-              <span class="eyebrow-tag">CATALOG // ACTIVE</span>
-              <div class="bento-icon-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v16"/></svg>
-              </div>
-            </div>
-            <div class="bento-metric-value tabular" id="bentoActiveCatalog">—</div>
-            <div class="bento-metric-sub">Now showing &amp; coming soon titles</div>
-          </div>
-          <div class="bento-card">
-            <div class="bento-card-top">
-              <span class="eyebrow-tag">SCHEDULE // TIMETABLE</span>
-              <div class="bento-icon-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-              </div>
-            </div>
-            <div class="bento-metric-value tabular" id="bentoScheduledShows">—</div>
-            <div class="bento-metric-sub">Active auditoriums &amp; halls</div>
-          </div>
-          <div class="bento-card">
-            <div class="bento-card-top">
-              <span class="eyebrow-tag">OCCUPANCY // REALTIME</span>
-              <div class="bento-icon-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-            </div>
-            <div class="bento-metric-value tabular" id="bentoSeatOccupancy">—</div>
-            <div class="bento-metric-sub"><span class="status-dot-live"></span> Live seat capacity index</div>
-          </div>
-          <div class="bento-card focal-hero">
-            <div class="bento-card-top">
-              <span class="eyebrow-tag">FINANCE // LEDGER</span>
+              <span class="eyebrow-tag" id="bentoTagCatalog">CATALOG // ACTIVE</span>
               <div class="bento-icon-badge accent-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v16"/></svg>
               </div>
             </div>
-            <div class="bento-metric-value tabular" id="bentoGrossRevenue">—</div>
-            <div class="bento-metric-sub">Confirmed MYR gross revenue</div>
-          </div>
-        </div>
+            <div>
+              <div class="bento-metric-value tabular" id="bentoActiveCatalog">0</div>
+              <div class="bento-metric-sub" id="bentoSubCatalog">Active titles in distribution</div>
+            </div>
+          </article>
 
-        <!-- TAB 1: MOVIES -->
-        <div id="moviesTab" class="tab-panel" role="tabpanel">
+          <article class="bento-card is-secondary-bento" id="bentoCardSchedule" data-jump-tab="showtimesTab">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag" id="bentoTagSchedule">SCHEDULE // TIMETABLE</span>
+              <div class="bento-icon-badge">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/></svg>
+              </div>
+            </div>
+            <div>
+              <div class="bento-metric-value tabular" id="bentoScheduledShows">0</div>
+              <div class="bento-metric-sub" id="bentoSubSchedule">Scheduled screenings across halls</div>
+            </div>
+          </article>
+
+          <article class="bento-card is-secondary-bento" id="bentoCardOccupancy" data-jump-tab="auditoriumsTab">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag" id="bentoTagOccupancy">OCCUPANCY // REALTIME</span>
+              <div class="bento-icon-badge">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              </div>
+            </div>
+            <div>
+              <div class="bento-metric-value tabular" id="bentoSeatOccupancy">0.0%</div>
+              <div class="bento-metric-sub" id="bentoSubOccupancy">Configured auditorium seat pool</div>
+            </div>
+          </article>
+
+          <article class="bento-card is-secondary-bento" id="bentoCardFinance" data-jump-tab="ordersTab">
+            <div class="bento-card-top">
+              <span class="eyebrow-tag" id="bentoTagFinance">FINANCE // LEDGER</span>
+              <div class="bento-icon-badge">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div>
+              <div class="bento-metric-value tabular" id="bentoGrossRevenue">RM 0.00</div>
+              <div class="bento-metric-sub" id="bentoSubFinance">Confirmed box-office settlement</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- MODULE 1: MOVIES & CINEAI -->
+        <section id="moviesTab" class="tab-panel">
           <div class="card">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">CATALOG // RELEASES</span>
-                <h3>Movie Catalog &amp; Studio</h3>
-                <p class="section-desc">Manage film catalog, filter active releases, or launch CineAI studio drawer.</p>
+                <span class="eyebrow-tag">CATALOG // MASTER REPOSITORY</span>
+                <h2>Movie Catalog &amp; CineAI Studio</h2>
+                <p class="section-desc">Manage theatrical releases, LPF classifications, credits, trailers, and release lifecycles.</p>
               </div>
-              <div style="display:flex;gap:12px;align-items:center;">
-                <button type="button" id="openAddMovieDrawerBtn" class="btn btn-primary">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Add Movie
-                </button>
-              </div>
+              <button type="button" id="openAddMovieDrawerBtn" class="btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <span>Add Movie</span>
+              </button>
             </div>
 
             <div class="catalog-toolbar">
               <div class="catalog-search-filters">
-                <input id="movieSearchInput" type="text" placeholder="Search by title, director, or cast..." />
+                <input id="movieSearchInput" type="search" placeholder="Search movie title, director, or cast..." />
                 <select id="movieStatusFilter">
                   <option value="">All Statuses</option>
                   <option value="NOW_SHOWING">NOW_SHOWING</option>
@@ -177,87 +181,93 @@
                 </select>
                 <select id="movieLangFilter">
                   <option value="">All Languages</option>
-                  <option value="English">English</option>
-                  <option value="Malay">Malay</option>
-                  <option value="Mandarin">Mandarin</option>
-                  <option value="Tamil">Tamil</option>
-                  <option value="Korean">Korean</option>
-                  <option value="Japanese">Japanese</option>
                 </select>
               </div>
-              <span class="badge badge-gray" id="movieCountBadge">0 movies</span>
+              <span id="movieCountBadge" class="meta-count-pill tabular">0 Movies</span>
             </div>
 
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Poster &amp; Title</th>
-                    <th>Director / Cast</th>
-                    <th>Duration</th>
+                    <th>Movie &amp; Genre</th>
+                    <th>Credits &amp; Studio</th>
+                    <th>Runtime</th>
                     <th>Language</th>
-                    <th>Rating</th>
+                    <th>LPF Rating</th>
                     <th>Status</th>
-                    <th style="text-align: right;">Quick Action</th>
+                    <th style="text-align:right;">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="moviesTableBody">
-                  <tr><td colspan="7" class="table-loading">Loading movies catalog...</td></tr>
+                  <tr><td colspan="7" class="table-loading">Loading movie catalog...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- TAB 2: AUDITORIUMS -->
-        <div id="auditoriumsTab" class="tab-panel hidden" role="tabpanel">
-          <div class="card" style="margin-bottom: 24px;">
+        <!-- MODULE 2: CINEMAS & HALLS -->
+        <section id="auditoriumsTab" class="tab-panel hidden">
+          <div class="card">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">VENUES // AUDITORIUMS &amp; LIVE SEATS</span>
-                <h3 id="hallFormHeading">Create Auditorium &amp; Batch-Generate Seats</h3>
-                <p class="section-desc">Configure screening hall parameters on the left and preview the live straight seat grid instantly on the right.</p>
+                <span class="eyebrow-tag">AUDITORIUMS // ORTHOGONAL WORKBENCH</span>
+                <h2 id="hallFormHeading">Create Auditorium &amp; Batch-Generate Seats</h2>
+                <p class="section-desc">Configure rows, columns, and VIP zones on the left; verify true-scale screen alignment and smart aisles on the right.</p>
               </div>
               <div id="cancelHallEditWrap" class="hidden">
-                <button type="button" id="cancelHallEditBtn" class="btn btn-secondary btn-sm">Cancel Edit</button>
+                <button type="button" id="cancelHallEditBtn" class="btn btn-secondary btn-sm">Exit Edit Mode</button>
               </div>
             </div>
 
             <div class="hall-workbench-grid">
-              <!-- Left: Form -->
-              <form id="createAuditoriumForm" class="form-grid" style="grid-template-columns: 1fr; gap:16px;" novalidate>
+              <form id="createAuditoriumForm" class="form-grid">
                 <input type="hidden" name="hall_id" id="editHallIdVal" value="" />
-                <div class="field"><label>Cinema *</label><select name="cinema_id" id="audCinemaSelect" required></select></div>
-                <div class="field"><label>Hall Name *</label><input name="name" id="hallNameInput" placeholder="Hall 2 / IMAX / Deluxe" required maxlength="60" /></div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                  <div class="field"><label>Rows (1-50) *</label><input name="total_rows" id="hallRowsInput" type="number" min="1" max="50" value="8" required /></div>
-                  <div class="field"><label>Cols (1-50) *</label><input name="total_cols" id="hallColsInput" type="number" min="1" max="50" value="16" required /></div>
+                <div class="field span-full">
+                  <label for="audCinemaSelect">Target Cinema *</label>
+                  <select name="cinema_id" id="audCinemaSelect" required></select>
                 </div>
-                <div class="field"><label>VIP Rows (comma separated)</label><input name="vip_rows" id="hallVipRowsInput" placeholder="G,H" /></div>
-                <div class="form-actions-inline" style="margin-top:4px;">
+                <div class="field span-full">
+                  <label for="hallNameInput">Auditorium / Hall Name *</label>
+                  <input name="name" id="hallNameInput" required maxlength="60" placeholder="e.g. Hall 2 - IMAX Atmos" value="New Hall" />
+                </div>
+                <div class="field">
+                  <label for="hallRowsInput">Total Rows (1–50) *</label>
+                  <input name="total_rows" id="hallRowsInput" type="number" min="1" max="50" value="8" required />
+                </div>
+                <div class="field">
+                  <label for="hallColsInput">Seats per Row (1–50) *</label>
+                  <input name="total_cols" id="hallColsInput" type="number" min="1" max="50" value="16" required />
+                </div>
+                <div class="field span-full">
+                  <label for="hallVipRowsInput">VIP Row Labels (comma-separated)</label>
+                  <input name="vip_rows" id="hallVipRowsInput" placeholder="e.g. E, F, G" value="G, H" />
+                </div>
+                <div class="field span-full" style="margin-top:4px;">
                   <button type="submit" id="hallSubmitBtn" class="btn btn-primary" style="width:100%;">+ Create Hall &amp; Batch Seats</button>
                 </div>
               </form>
 
-              <!-- Right: Live Straight Seat Grid Preview -->
-              <div class="hall-preview-pane">
+              <div class="hall-preview-pane" id="hallPreviewPane">
                 <div class="hall-preview-header">
                   <div>
-                    <span class="eyebrow-tag">PREVIEW // ORTHOGONAL SEAT MATRIX</span>
-                    <h4 id="hallPreviewTitle" style="color:var(--text);font-size:0.95rem;">Live Straight Grid Preview</h4>
+                    <span class="eyebrow-tag">STAGE // LIVE GEOMETRY</span>
+                    <h3 id="hallPreviewTitle">Preview: New Hall (8 rows × 16 cols)</h3>
                   </div>
-                  <span class="badge badge-green" id="hallPreviewStatsBadge">0 seats (0 VIP)</span>
+                  <span id="hallPreviewStatsBadge" class="badge badge-green tabular">128 seats</span>
                 </div>
-                <div class="screen-stage-wrapper" style="margin:4px 0 12px 0;">
-                  <div class="screen-bar" style="font-size:0.65rem;padding:4px;">SCREEN ARC</div>
+
+                <div class="hall-stage-viewport">
+                  <div id="hallMiniGrid" class="hall-stage-canvas"></div>
                 </div>
-                <div id="hallMiniGrid" class="hall-mini-grid">
-                  <div style="color:var(--muted);font-size:0.8rem;padding:24px;text-align:center;">Adjust rows/cols to render preview</div>
-                </div>
-                <div style="font-size:0.75rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-                  <span><i class="legend-dot seat-AVAILABLE" style="display:inline-block;width:8px;height:8px;margin-right:4px;"></i> Standard</span>
-                  <span><i class="legend-dot seat-vip" style="display:inline-block;width:8px;height:8px;margin-right:4px;"></i> VIP Row</span>
-                  <span class="tabular">Walkways &amp; 4-10-4 spacing active</span>
+
+                <div class="hall-preview-legend" id="hallPreviewLegend">
+                  <div class="legend-items-row">
+                    <span class="legend-chip"><i class="swatch swatch-std"></i> <span id="hallStdCountText" class="tabular">Standard (96)</span></span>
+                    <span class="legend-chip"><i class="swatch swatch-vip"></i> <span id="hallVipCountText" class="tabular">VIP (32)</span></span>
+                  </div>
+                  <span id="hallAisleHintText" class="aisle-rule-tag tabular">Aisle: 4 - 8 - 4</span>
                 </div>
               </div>
             </div>
@@ -266,17 +276,23 @@
           <div class="card">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">NETWORK // HALLS &amp; CHIPS</span>
-                <h3>Cinemas &amp; Configured Halls</h3>
+                <span class="eyebrow-tag">VENUES // CONFIGURED HALLS</span>
+                <h2>Cinemas &amp; Configured Halls</h2>
+                <p class="section-desc">Hover any hall capsule to highlight tier specs or click the inline edit icon to load into the workbench.</p>
+              </div>
+              <div class="header-inline-controls">
+                <input id="cinemaHallSearchInput" type="search" placeholder="Filter cinema, location, or hall (Atmos / Beanie)..." class="compact-search-input" />
+                <span id="cinemaHallStatsBadge" class="meta-count-pill tabular">0 Cinemas</span>
               </div>
             </div>
+
             <div class="table-wrap">
-              <table>
+              <table class="cinemas-table">
                 <thead>
                   <tr>
-                    <th>Cinema</th>
-                    <th>Location</th>
-                    <th>Auditoriums &amp; Chip Badges</th>
+                    <th style="width:24%;">Cinema</th>
+                    <th style="width:20%;">Location</th>
+                    <th style="width:56%;">Auditoriums &amp; Chip Badges</th>
                   </tr>
                 </thead>
                 <tbody id="cinemasTableBody">
@@ -285,231 +301,264 @@
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- TAB 3: SHOWTIMES -->
-        <div id="showtimesTab" class="tab-panel hidden" role="tabpanel">
-          <div class="card">
-            <div class="card-header-flex">
-              <div>
-                <span class="eyebrow-tag">SCHEDULE // STAGE MATRIX</span>
-                <h3>Schedule Showtime</h3>
-                <p class="section-desc">Publish showtimes with automatic overlap prevention and seat inventory generation.</p>
-              </div>
-            </div>
-            <form id="createShowtimeForm" class="form-grid" novalidate>
-              <div class="field"><label>Movie *</label><select name="movie_id" id="stMovieSelect" required></select></div>
-              <div class="field"><label>Auditorium *</label><select name="auditorium_id" id="stAudSelect" required></select></div>
-              <div class="field"><label>Start Time (MYT) *</label><input name="start_time" type="datetime-local" required /></div>
-              <div class="field"><label>Base Price (MYR) *</label><input name="base_price" type="number" step="0.50" min="0" value="20.00" required /></div>
-              <div class="field"><label>VIP Surcharge (MYR) *</label><input name="vip_surcharge" type="number" step="0.50" min="0" value="5.00" required /></div>
-              <div class="form-actions-inline">
-                <button type="submit" class="btn btn-primary">+ Publish Showtime</button>
-              </div>
-            </form>
-          </div>
-          <div class="card">
-            <div class="card-header-flex">
-              <div>
-                <span class="eyebrow-tag">TIMETABLE // LIVE</span>
-                <h3>Scheduled Showtimes</h3>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Movie</th>
-                    <th>Cinema / Hall</th>
-                    <th>Start (MYT)</th>
-                    <th>Base Price</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="showtimesTableBody">
-                  <tr><td colspan="6" class="table-loading">Loading showtimes...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: ORDERS -->
-        <div id="ordersTab" class="tab-panel hidden" role="tabpanel">
+        <!-- MODULE 3: SHOWTIMES & SEATS -->
+        <section id="showtimesTab" class="tab-panel hidden">
           <div class="card">
             <div class="card-header-flex" style="margin-bottom:16px;">
               <div>
-                <span class="eyebrow-tag">FINANCE // ORDER LEDGER</span>
-                <h3>Cinema-Scoped Orders</h3>
-                <p class="section-desc">Audit financial transactions, booking holds, and order lifecycle statuses.</p>
-              </div>
-              <div class="order-filter-bar">
-                <select id="orderStatusFilter" aria-label="Filter Orders by Status">
-                  <option value="">All Statuses</option>
-                  <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="EXPIRED">EXPIRED</option>
-                  <option value="REFUNDED">REFUNDED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
-                <button id="refreshOrdersBtn" class="btn btn-secondary btn-sm">Refresh</button>
+                <span class="eyebrow-tag">DISPATCH // NEW SCREENING</span>
+                <h2>Schedule Showtime</h2>
+                <p class="section-desc">Assign movie, hall, and MYT start time; system automatically appends a 15-minute hall turnover buffer and validates non-overlap.</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Order No</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Total (MYR)</th>
-                    <th>Hold Expires (MYT)</th>
-                    <th>Created (MYT)</th>
-                  </tr>
-                </thead>
-                <tbody id="ordersTableBody">
-                  <tr><td colspan="5" class="table-loading">Loading orders...</td></tr>
-                </tbody>
-              </table>
+
+            <form id="createShowtimeForm" class="schedule-form-grid">
+              <div class="field col-span-6">
+                <label for="stMovieSelect">Movie *</label>
+                <select name="movie_id" id="stMovieSelect" required></select>
+              </div>
+              <div class="field col-span-6">
+                <label for="stAudSelect">Auditorium *</label>
+                <select name="auditorium_id" id="stAudSelect" required></select>
+              </div>
+              <div class="field col-span-4">
+                <label for="stStartTimeInput">Start Time (MYT) *</label>
+                <input name="start_time" id="stStartTimeInput" type="datetime-local" required />
+              </div>
+              <div class="field col-span-3">
+                <label for="stBasePriceInput">Base Price (MYR) *</label>
+                <input name="base_price" id="stBasePriceInput" type="number" step="0.50" min="0" value="18.00" required />
+              </div>
+              <div class="field col-span-2">
+                <label for="stVipSurchargeInput">VIP Surcharge (MYR) *</label>
+                <input name="vip_surcharge" id="stVipSurchargeInput" type="number" step="0.50" min="0" value="5.00" required />
+              </div>
+              <div class="field col-span-3 field-action-align">
+                <button type="submit" class="btn btn-primary" style="width:100%;">+ Publish Showtime</button>
+              </div>
+
+              <div class="col-span-12 schedule-preview-bar" id="schedulePreviewBar">
+                <div class="schedule-preview-main">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="schedulePreviewText">Select a movie and start time to preview estimated end time (+15m cleaning buffer) and hall conflict check.</span>
+                </div>
+                <span id="schedulePricePreviewTag" class="tabular schedule-price-tag">STD RM 18.00 · VIP RM 23.00</span>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header-flex" style="margin-bottom:14px;">
+              <div>
+                <span class="eyebrow-tag">TIMETABLE // SPLIT INSPECTOR</span>
+                <h2>Scheduled Showtimes</h2>
+              </div>
+              <span id="showtimeHitCount" class="meta-count-pill tabular">0 Showtimes</span>
+            </div>
+
+            <div class="filter-stack-bar">
+              <div id="showtimeDatePills" class="pill-strip" role="group" aria-label="Filter by Date"></div>
+              <div class="filter-inputs-row">
+                <input id="showtimeSearchInput" type="search" placeholder="Search movie title or hall..." />
+                <select id="showtimeCinemaFilter">
+                  <option value="">All Cinemas</option>
+                </select>
+                <select id="showtimeStatusFilter">
+                  <option value="">All Statuses</option>
+                  <option value="SCHEDULED">SCHEDULED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="split-workspace">
+              <div class="table-wrap split-table-pane">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Movie</th>
+                      <th>Cinema / Hall</th>
+                      <th>Start (MYT)</th>
+                      <th>Base Price</th>
+                      <th>Status</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="showtimesTableBody">
+                    <tr><td colspan="6" class="table-loading">No scheduled showtimes.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <aside class="inspector-pane" id="liveSeatInspectorCard">
+                <div class="inspector-top">
+                  <div>
+                    <span class="eyebrow-tag">INSPECTOR // LIVE INVENTORY</span>
+                    <h3 id="inspectorTitle">Select a Showtime</h3>
+                    <div id="inspectorSub" class="inspector-sub">Click any row or [Seat Map] to inspect live seats.</div>
+                  </div>
+                  <button type="button" id="inspectorRefreshBtn" class="btn btn-secondary btn-sm" disabled>
+                    <svg class="refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                    <span>Refresh</span>
+                  </button>
+                </div>
+
+                <div class="occupancy-meter-box">
+                  <div class="occupancy-meter-labels tabular">
+                    <span id="inspectorOccLabel">Sold: 0 / 0 (0.0%)</span>
+                    <span id="inspectorHeldLabel">Held: 0</span>
+                  </div>
+                  <div class="occupancy-bar-track">
+                    <div id="inspectorOccFill" class="occupancy-bar-fill" style="width:0%;"></div>
+                  </div>
+                </div>
+
+                <div class="inspector-stage-viewport" id="inspectorSeatViewport">
+                  <div class="inspector-empty-state">Select any screening on the left to inspect real-time seat locks and sales.</div>
+                </div>
+
+                <div class="inspector-legend">
+                  <span class="legend-chip"><i class="swatch swatch-avail"></i> <span id="legAvailCount" class="tabular">Avail (0)</span></span>
+                  <span class="legend-chip"><i class="swatch swatch-held"></i> <span id="legHeldCount" class="tabular">Held (0)</span></span>
+                  <span class="legend-chip"><i class="swatch swatch-sold"></i> <span id="legSoldCount" class="tabular">Sold (0)</span></span>
+                  <span class="legend-chip"><i class="swatch swatch-vip-ring"></i> <span>VIP Zone</span></span>
+                </div>
+              </aside>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <!-- MODULE 4: CINEMA ORDERS -->
+        <section id="ordersTab" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header-flex" style="margin-bottom:14px;">
+              <div>
+                <span class="eyebrow-tag">FINANCE // RBAC SCOPED LEDGER</span>
+                <h2>Cinema-Scoped Orders</h2>
+                <p class="section-desc">Inspect booking settlement, 5-minute seat-hold windows, and click any order row to inspect full details or jump to its live seat map.</p>
+              </div>
+              <div class="orders-kpi-summary" id="orderSummaryMetrics">
+                <div class="kpi-mini-pill">
+                  <span class="kpi-mini-label">MATCHED</span>
+                  <strong id="ordersMatchedCount" class="tabular">0</strong>
+                </div>
+                <div class="kpi-mini-pill kpi-emerald">
+                  <span class="kpi-mini-label">CONFIRMED</span>
+                  <strong id="ordersConfirmedSum" class="tabular"><small>RM</small> 0.00</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-stack-bar">
+              <div id="orderStatusPills" class="pill-strip" role="group" aria-label="Order Status Quick Filter"></div>
+              <div class="filter-inputs-row">
+                <input id="orderSearchInput" type="search" placeholder="Search order no (MC...), cinema, movie, or email..." />
+                <select id="orderCinemaFilter" class="hidden">
+                  <option value="">All Cinemas</option>
+                </select>
+                <select id="orderStatusFilter" aria-label="Filter Order Status">
+                  <option value="">All Statuses</option>
+                  <option value="CONFIRMED">CONFIRMED</option>
+                  <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
+                  <option value="USED">USED</option>
+                  <option value="REFUNDED">REFUNDED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="EXPIRED">EXPIRED</option>
+                </select>
+                <button type="button" id="refreshOrdersBtn" class="btn btn-secondary btn-sm">
+                  <svg class="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="split-workspace">
+              <div class="table-wrap split-table-pane">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Order No &amp; Screening</th>
+                      <th>Status</th>
+                      <th style="text-align:right;">Total (MYR)</th>
+                      <th>Hold Expires (MYT)</th>
+                      <th>Created (MYT)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTableBody">
+                    <tr><td colspan="5" class="table-loading">No orders found.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <aside class="inspector-pane" id="orderInspectorCard">
+                <div class="inspector-top">
+                  <div>
+                    <span class="eyebrow-tag">ORDER // SNAPSHOT &amp; AUDIT</span>
+                    <h3 id="orderInspTitle">Select an Order</h3>
+                    <div id="orderInspSub" class="inspector-sub">Click any order row to inspect settlement, hold window &amp; linked showtime.</div>
+                  </div>
+                </div>
+                <div id="orderInspectorBody" class="order-inspector-body">
+                  <div class="inspector-empty-state">Click an order row on the left to inspect ticket breakdown, 60-min refund cutoff status, and jump to the live hall seat map.</div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
-  <!-- Reusable Slide-Over Drawer Component Markup -->
-  <div id="slideOverBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
-    <div id="slideOverPanel" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="slideOverTitle">
-      <div class="drawer-header">
+  <!-- Centered Floating Modal Window for Add / Edit Movie (Replaces Right-Edge Tear Drawer) -->
+  <div id="slideOverBackdrop" class="modal-window-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slideOverTitle">
+    <div class="modal-window-card">
+      <div class="modal-window-header">
         <div>
-          <span id="slideOverEyebrow" class="eyebrow-tag">PORTAL // STUDIO</span>
-          <h3 id="slideOverTitle">Manage Movie Entry</h3>
+          <span class="eyebrow-tag" id="slideOverEyebrow">CATALOG // STUDIO MODAL</span>
+          <h3 id="slideOverTitle">Add New Movie</h3>
         </div>
-        <button type="button" id="closeSlideOverBtn" class="btn btn-secondary btn-sm" aria-label="Close drawer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button type="button" id="closeSlideOverBtn" class="icon-close-btn" aria-label="Close Modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div id="slideOverBody" class="drawer-body">
-        <!-- Dynamic Form Content -->
-      </div>
+      <div id="slideOverBody" class="modal-window-body"></div>
     </div>
   </div>
 
-  <!-- Spotlight Command Palette Dialog (<dialog id="commandPaletteDialog">) -->
-  <dialog id="commandPaletteDialog" class="command-dialog" aria-labelledby="commandPaletteTitle">
-    <div class="command-dialog-inner">
-      <div class="command-search-wrap">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="commandSearchInput" type="text" placeholder="Type a command or search catalog, showtimes, orders..." autocomplete="off" spellcheck="false" />
-        <button type="button" id="closeCommandPaletteBtn" class="btn btn-secondary btn-sm">ESC</button>
-      </div>
-      <div class="command-results-list" id="commandResultsList">
-        <div class="command-empty-hint">Type to search across movies, showtimes, orders, and quick commands...</div>
-      </div>
-      <div class="command-dialog-footer">
-        <span><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
-        <span><kbd>ESC</kbd> to close</span>
-        <span><kbd>Enter</kbd> to select</span>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Live Seat Map Modal -->
-  <div id="seatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seatModalTitle">
-    <div class="modal">
-      <div class="modal-header">
+  <!-- Optional Fallback Seat Modal (kept for legacy compatibility) -->
+  <div id="seatModal" class="modal-window-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window-card" style="max-width:740px;">
+      <div class="modal-window-header">
         <div>
-          <span class="eyebrow-tag">STAGE // LIVE SEAT MATRIX</span>
-          <h3 id="seatModalTitle" style="margin:0;">Live Seat Map</h3>
+          <span class="eyebrow-tag">STAGE // SEAT MAP</span>
+          <h3 id="seatModalTitle">Seat Map</h3>
         </div>
-        <button id="closeSeatModal" class="btn btn-secondary btn-sm">Close</button>
+        <button type="button" id="closeSeatModal" class="icon-close-btn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <div class="screen-stage-wrapper">
-        <div class="screen-bar">CINEMA SCREEN</div>
-      </div>
-      <div id="seatGrid" class="seat-grid"></div>
-      <div class="legend">
-        <span class="legend-item"><i class="legend-dot seat-AVAILABLE"></i> AVAILABLE</span>
-        <span class="legend-item"><i class="legend-dot seat-HELD"></i> HELD</span>
-        <span class="legend-item"><i class="legend-dot seat-SOLD"></i> SOLD</span>
-        <span class="legend-item"><i class="legend-dot seat-BLOCKED"></i> BLOCKED</span>
-        <span class="legend-item"><i class="legend-dot seat-vip"></i> VIP Zone</span>
+      <div class="modal-window-body">
+        <div id="seatGrid" class="hall-stage-canvas"></div>
       </div>
     </div>
   </div>
 
-  <!-- Edit Movie Dialog -->
-  <dialog id="editMovieDialog" class="edit-dialog" aria-labelledby="editMovieDialogTitle">
-    <div class="edit-dialog-header">
-      <div>
-        <span class="eyebrow-tag">CATALOG // EDIT ENTRY</span>
-        <h3 id="editMovieDialogTitle">Edit Movie</h3>
-      </div>
-      <button type="button" id="closeEditMovieBtn" class="btn btn-secondary btn-sm" aria-label="Close edit movie dialog">Close</button>
+  <!-- Ctrl+K Spotlight Command Palette -->
+  <dialog id="commandPaletteDialog" class="command-dialog">
+    <div class="command-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="commandSearchInput" type="text" placeholder="Type a command, movie, cinema, or order number..." autocomplete="off" />
+      <button type="button" id="closeCommandPaletteBtn" class="btn btn-ghost btn-xs">ESC</button>
     </div>
-    <div class="edit-dialog-body">
-      <div id="editMovieError" class="edit-dialog-error hidden" role="alert"></div>
-      <form id="editMovieForm" class="edit-dialog-form" novalidate>
-        <div class="field">
-          <label for="editMovieTitle">Title *</label>
-          <input id="editMovieTitle" name="title" type="text" required maxlength="200" />
-        </div>
-        <div class="field">
-          <label for="editMovieDuration">Duration (mins) *</label>
-          <input id="editMovieDuration" name="duration_minutes" type="number" class="tabular" min="1" max="600" required />
-        </div>
-        <div class="field">
-          <label for="editMovieRating">Rating</label>
-          <input id="editMovieRating" name="rating" type="text" maxlength="15" placeholder="P12 / 16 / U" />
-        </div>
-        <div class="field">
-          <label for="editMovieLanguage">Language</label>
-          <input id="editMovieLanguage" name="language" type="text" maxlength="50" />
-        </div>
-        <div class="field">
-          <label for="editMovieGenre">Genre</label>
-          <input id="editMovieGenre" name="genre" type="text" maxlength="50" placeholder="Sci-Fi / Action / Drama" />
-        </div>
-        <div class="field">
-          <label for="editMovieStatus">Status</label>
-          <select id="editMovieStatus" name="status">
-            <option value="NOW_SHOWING">NOW_SHOWING</option>
-            <option value="COMING_SOON">COMING_SOON</option>
-            <option value="ARCHIVED">ARCHIVED</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="editMovieSelectionWeek">Selection Week</label>
-          <input id="editMovieSelectionWeek" name="selection_week" type="text" class="tabular" maxlength="20" placeholder="2026-W48" />
-        </div>
-        <div class="field">
-          <label for="editMovieReleaseDate">Release Date</label>
-          <input id="editMovieReleaseDate" name="release_date" type="date" class="tabular" />
-        </div>
-        <div class="field span-full">
-          <label for="editMoviePosterUrl">Poster URL</label>
-          <input id="editMoviePosterUrl" name="poster_url" type="url" maxlength="500" placeholder="https://..." />
-        </div>
-        <div class="field span-full">
-          <label for="editMovieTrailerUrl">YouTube Trailer URL</label>
-          <input id="editMovieTrailerUrl" name="trailer_url" type="url" maxlength="500" placeholder="https://youtu.be/..." />
-        </div>
-        <div class="field span-full">
-          <label for="editMovieSynopsis">Synopsis</label>
-          <textarea id="editMovieSynopsis" name="synopsis" rows="3" placeholder="Short plot summary..."></textarea>
-        </div>
-      </form>
-    </div>
-    <div class="edit-dialog-footer">
-      <button type="button" id="cancelEditMovieBtn" class="btn btn-secondary">Cancel</button>
-      <button type="submit" form="editMovieForm" id="saveEditMovieBtn" class="btn btn-primary">Save Changes</button>
-    </div>
+    <div id="commandResultsList" class="command-results"></div>
   </dialog>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=6"></script>
-  <script src="app.js?v=12"></script>
+  <script src="config.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
