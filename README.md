@@ -1,4 +1,4 @@
-# Megacine Malaysia: Multi-Cinema Seat Reservation, E-Ticketing, and Venue Operations Platform
+# Megacine Malaysia - A multi-cinema seat reservation, E-Ticketing and venue operations platform
 
 [![Architecture](https://img.shields.io/badge/Architecture-Three--Tier%20Cloud--Native-10B981?style=flat-square)](#4-system-architecture)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.11+-0EA5E9?style=flat-square)](#4-system-architecture)
@@ -99,6 +99,27 @@ All client applications communicate exclusively with the FastAPI application tie
 * **Orthogonal Auditorium Workbench and Semantic Hall Chips**: Split-pane hall configurator rendering a live geometric stage preview (curved emerald-projection `SCREEN`, symmetric dual-side row labels, monospace column ruler, `1 / 0.85` chair aspect ratio, automatic smart aisles such as `4 - 8 - 4`, and Standard/VIP seat counts) alongside flex-wrap Hall Chips (`IMAX`, `Atmos`, `Premiere`, `Beanie`, `VIP`) with inline quick-edit.
 * **Conflict-Guarded Showtime Publisher and Split Seat Inspector**: Compact 12-column scheduler calculating estimated clearance (`movie duration + 15m turnover buffer`) with real-time hall overlap alerts, paired with a sticky right-hand **Live Seat Inspector** featuring occupancy progress bars and sequence-guarded seat refresh.
 * **Cinema-Scoped Orders Ledger and Audit Inspector**: Provides instant filtering across order numbers (`MC...`), ticket codes (`TKT-...`), venues, and status pills with live confirmed **RM** totals, non-wrapping MYT timestamps, a right-hand **Order Snapshot Inspector** evaluating 60-minute refund eligibility, and one-click navigation to the associated showtime seat map.
+
+### 5.3 System User Interface Gallery
+
+#### Administration Console (`admin-web/`)
+
+| Figure 1: Orthogonal Auditorium Workbench and Semantic Hall Chips | Figure 2: Conflict-Guarded Showtimes and Sticky Live Seat Inspector |
+|---|---|
+| ![Figure 1 - Admin Hall Workbench](docs/screenshots/admin_hall_workbench.png) | ![Figure 2 - Admin Live Seat Inspector](docs/screenshots/admin_showtimes_inspector.png) |
+
+#### Customer Application — Discovery, Venues, and AI Concierge (`mobile-app/`)
+
+| Figure 3: Explore Hub and Venue Filter | Figure 4: Participating Venues and Hall Lineups | Figure 5: CineAI Movie Concierge |
+|---|---|---|
+| ![Figure 3 - Explore Hub](docs/screenshots/mobile_explore.png) | ![Figure 4 - Participating Venues](docs/screenshots/mobile_venues.png) | ![Figure 5 - CineAI Concierge](docs/screenshots/mobile_cineai.png) |
+
+#### Customer Application — Booking Funnel and E-Ticket Fulfillment (`mobile-app/`)
+
+| Figure 6: Film Credits and Showtime Selector | Figure 7: Orthogonal Straight-Grid Seat Matrix | Figure 8: RM Settlement and Perforated QR Pass |
+|---|---|---|
+| ![Figure 6 - Film Detail](docs/screenshots/mobile_film_detail.png) | ![Figure 7 - Seat Matrix](docs/screenshots/mobile_seat_map.png) | ![Figure 8 - QR E-Ticket](docs/screenshots/mobile_ticket_pass.png) |
+
 
 ---
 
