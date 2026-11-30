@@ -19,7 +19,7 @@ settings = get_settings()
 
 app = FastAPI(
     title="Megacine Malaysia API",
-    version="1.1.5",
+    version="1.1.6",
     docs_url="/docs",
     redoc_url="/redoc",
 )
