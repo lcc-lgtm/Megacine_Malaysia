@@ -58,4 +58,4 @@ if ADMIN_WEB_DIR.is_dir():
 
 @app.get("/", include_in_schema=False)
 async def root_redirect() -> RedirectResponse:
-    return RedirectResponse(url="/admin/?v=11" if ADMIN_WEB_DIR.is_dir() else "/docs")
+    return RedirectResponse(url="/admin/?v=12" if ADMIN_WEB_DIR.is_dir() else "/docs")
