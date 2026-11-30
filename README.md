@@ -1,192 +1,214 @@
-# Megacine Malaysia
+# Megacine Malaysia: Multi-Cinema Seat Reservation, E-Ticketing, and Venue Operations Platform
 
-![Architecture](https://img.shields.io/badge/Architecture-Three--Tier%20Cloud--Native-10B981?style=flat-square)
-![Backend](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.11+-0EA5E9?style=flat-square)
-![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%2015+%20(3NF)-3ECF8E?style=flat-square)
-![Client](https://img.shields.io/badge/Client-Flutter%20(Mobile%20%26%20Desktop)-38BDF8?style=flat-square)
-![Admin](https://img.shields.io/badge/Admin%20Portal-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-F59E0B?style=flat-square)
-![Course](https://img.shields.io/badge/Course-AMCS2194%20Mini%20Project-6366F1?style=flat-square)
-
-**Megacine Malaysia** is an enterprise-grade, multi-cinema seat reservation, e-ticketing, AI movie concierge, and venue operations platform engineered for the Malaysian theatrical market. Built under the **PulseGate Deep Slate-Obsidian** design system, the monorepo unifies a **Flutter cross-platform customer client**, a **split-pane Admin Web console**, an **asynchronous FastAPI transactional gateway**, and a strictly normalized **15-table 3NF PostgreSQL schema** on Supabase.
+[![Architecture](https://img.shields.io/badge/Architecture-Three--Tier%20Cloud--Native-10B981?style=flat-square)](#4-system-architecture)
+[![Backend](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.11+-0EA5E9?style=flat-square)](#4-system-architecture)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%2015+%20(3NF)-3ECF8E?style=flat-square)](#6-relational-database-design-and-concurrency-control)
+[![Client](https://img.shields.io/badge/Client-Flutter%20Cross--Platform-38BDF8?style=flat-square)](#51-customer-cross-platform-application-mobile-app)
+[![Admin](https://img.shields.io/badge/Admin%20Console-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-F59E0B?style=flat-square)](#52-cinema-and-platform-administration-console-admin-web)
+[![Specification](https://img.shields.io/badge/Specification-AMCS2194%20Mini%20Project-6366F1?style=flat-square)](#2-traceability-to-project-documentation)
 
 ---
 
-## 📚 Alignment with AMCS2194 Project Documentation
+## 1. Abstract
 
-This repository is structured to align directly with the **AMCS2194 Mini Project Specification (`Megacine Malaysia Project Documentation.pdf`)**, bridging theoretical system modeling with production full-stack implementation:
+**Megacine Malaysia** is a cloud-native, multi-cinema seat reservation, digital ticketing, AI-assisted film discovery, and theatrical operations management system designed for the Malaysian cinema ecosystem. Developed in strict accordance with the **AMCS2194 Mini Project** software engineering specification, the system implements a decoupled **Three-Tier Architecture** comprising:
 
-| Documentation Chapter | Specification Scope | Repository Artifact / Implementation |
+1. **Presentation Tier**: A cross-platform **Flutter** customer application (Android, Windows, Web) and a zero-dependency **HTML5 / CSS3 / Vanilla JavaScript** administrative console unified under the *PulseGate Deep Slate-Obsidian* design system.
+2. **Application Logic Tier**: An asynchronous **Python FastAPI** transactional service enforcing JSON Web Token (`ES256` JWKS) authentication, cinema-scoped Role-Based Access Control (RBAC), idempotent order processing, and audit logging.
+3. **Data Persistence Tier**: A strictly normalized **Third Normal Form (3NF)** relational database hosted on **Supabase PostgreSQL 15+** across 15 domain tables, protected by optimistic locking and atomic seat-hold reclamation.
+
+---
+
+## 2. Traceability to Project Documentation
+
+This repository is organized to maintain direct, verifiable traceability with **`Megacine Malaysia Project Documentation.pdf`** across all four engineering lifecycle phases:
+
+| Documentation Section | Academic Deliverable Scope | Corresponding Repository Artifacts |
 |---|---|---|
-| **Chapter 1: Project Ideation & Development** | Problem Identification, Solution Brainstorming, Objectives, Cost-Benefit & Impact | Dual-guard anti-oversell engine, multi-cinema RBAC isolation, zero-cost cloud deployment tier (Render + Supabase + UptimeRobot) |
-| **Chapter 2.1–2.2: Requirement Specification** | Functional/Non-Functional Reqs, DFD (Context, Level 0, Level 1), UML Activity & Class Diagrams | `Requirement_Specification/` (Mermaid sources & rendered SVGs covering Processes 1.0–6.0 and 15 domain classes) |
-| **Chapter 2.3: Database Design** | System ERD, UNF → 1NF → 2NF → 3NF Normalization Proof, Full Data Dictionary | 15 normalized PostgreSQL 15+ tables (`UUID` PKs, `NUMERIC(10,2)` RM monetary constraints, optimistic `version` locking) |
-| **Chapter 3: Project Implementation** | Development Environment, **Three-Tier Architecture**, UI Design, Input Validations & Modules | `backend/` (FastAPI), `mobile-app/` (Flutter), `admin-web/` (Static JS Console) |
-| **Chapter 4: Software Testing & Validation** | Module-Categorized Software Test Plan, Automated Unit/Integration Tests & Multi-Client UAT | 26 backend `pytest` test cases (`TC-AUTH`, `TC-ADM`, `TC-SEAT`, `TC-PAY`, `TC-REF`, `TC-OPS`) + 5 deterministic Flutter widget tests |
+| **Chapter 1: Project Ideation and Development** | Problem Identification, Solution Brainstorming, Project Objectives, Cost-Benefit Analysis, and Impact | Dual-guard concurrency engine, multi-cinema RBAC isolation, and zero-cost cloud deployment topology (Render, Supabase, UptimeRobot) |
+| **Chapter 2.1 - 2.2: Requirement Specification** | Functional/Non-Functional Requirements, Context DFD, Level 0 DFD (Processes 1.0 - 6.0), Level 1 DFD, Activity Diagram, Sequence Diagram, and UML Class Diagram | `Requirement_Specification/`, `projext-spec/`, and `docs/` (Mermaid `.mmd` definitions and rendered `.svg` specification diagrams) |
+| **Chapter 2.3: Database Design** | Entity Relationship Diagram (ERD), UNF -> 1NF -> 2NF -> 3NF Normalization Proof, and Data Dictionary | `backend/app/models/entities.py` (15 PostgreSQL 15+ tables utilizing `UUID` primary keys, `NUMERIC(10,2)` RM currency precision, and `CHECK` state constraints) |
+| **Chapter 3: Project Implementation** | Development Environment, Three-Tier Architecture, Master Layout, UI Design, Input Validation, and Core Modules | `backend/` (FastAPI REST API), `mobile-app/` (Flutter Customer Client), and `admin-web/` (Operations Portal) |
+| **Chapter 4: Project Testing and Validation** | Software Test Plan, Module-Categorized Test Cases (`TC-AUTH` through `TC-OPS`), Static Analysis, and Multi-Client UAT | `backend/tests/` (26 automated Pytest cases), `mobile-app/test/` (5 deterministic Flutter widget tests), and `scan_emojis.py` |
 
 ---
 
-## 🎯 Problem Statement & Engineering Objectives
+## 3. Problem Statement and Engineering Objectives
 
-Peak-hour cinema ticketing systems frequently suffer from four structural failures:
-1. **Concurrent Seat Overselling**: Double-booking when multiple patrons select the same seat simultaneously.
-2. **Zombie Seat Inventory**: Abandoned checkouts locking seats indefinitely when background cron jobs lag.
-3. **Auditorium Schedule Collisions**: Overlapping screenings or destructive edits on showtimes that already have paid tickets.
-4. **Cross-Branch Data Leakage**: Branch managers inadvertently viewing or modifying schedules/orders belonging to other cinema locations.
+Conventional cinema booking platforms exhibit four critical vulnerabilities during peak theatrical releases:
 
-**Megacine Malaysia** resolves all four challenges by enforcing **strict three-tier separation** (zero direct client-to-database mutations), **SQL atomic lazy seat-hold reclamation**, **idempotent order creation**, and **cinema-scoped RBAC**.
+1. **Concurrent Seat Overselling**: Race conditions allowing multiple patrons to lock or purchase identical seats simultaneously.
+2. **Abandoned Checkout Deadlocks (Zombie Inventory)**: Unpaid seat holds remaining locked when asynchronous background schedulers experience latency or downtime.
+3. **Auditorium Timetable Collisions**: Overlapping screening schedules within the same hall or destructive edits applied to showtimes with confirmed customer tickets.
+4. **Cross-Venue Privilege Escalation**: Branch-level administrators viewing or mutating schedules, auditoriums, or financial ledgers belonging to unauthorized cinema locations.
+
+**Engineering Objectives**:
+* Guarantee **zero seat overselling** under concurrent load via single-statement SQL atomic updates with optimistic row versioning.
+* Eliminate zombie inventory delays by combining **5-minute (`300s`) TTL holds** with read-time state projection and atomic lazy reclamation on write.
+* Enforce **15-minute post-screening cleaning buffers**, non-overlapping auditorium schedules, and **60-minute pre-show refund cutoffs**.
+* Isolate administrative operations strictly by role (`PLATFORM_ADMIN` vs. cinema-bound `CINEMA_ADMIN`) and record sanitized compliance events in `audit_logs`.
 
 ---
 
-## 🏗️ Three-Tier System Architecture
+## 4. System Architecture
 
 ```mermaid
 graph LR
     subgraph Presentation Tier
-        A[Flutter Customer App<br/>Android / Windows / Web]
+        A[Flutter Customer Client<br/>Mobile and Desktop]
         B[Admin Web Console<br/>HTML5 / CSS3 / Vanilla JS]
     end
 
     subgraph Application Logic Tier
-        C[FastAPI Async Gateway<br/>Auth · Catalog · Booking · RBAC · CineAI]
+        C[FastAPI Transactional Gateway<br/>Auth / Catalog / Orders / Admin / CineAI]
     end
 
-    subgraph Data & Identity Tier
-        D[(Supabase PostgreSQL 15+<br/>15 Tables in 3NF)]
-        E[Supabase Auth<br/>ES256 JWKS / OAuth]
-        F[UptimeRobot Cron<br/>5-Min Keep-Alive & Hold Cleanup]
+    subgraph Data and Identity Tier
+        D[(Supabase PostgreSQL 15+<br/>15 Normalized 3NF Tables)]
+        E[Supabase Auth Service<br/>ES256 JWKS and OAuth 2.0]
+        F[Scheduled Cron Monitor<br/>5-Min Keep-Alive and Hold Sweep]
     end
 
     A -->|HTTPS REST + Bearer JWT| C
     B -->|HTTPS REST + Bearer JWT| C
-    F -->|X-Cron-Secret| C
-    C -->|Async SQLAlchemy + ACID Tx| D
-    C -->|JWKS Public Key Verification| E
+    F -->|X-Cron-Secret Header| C
+    C -->|Async SQLAlchemy ACID Tx| D
+    C -->|JWKS Public Key Validation| E
 ```
 
-* **Presentation Tier**: Cross-platform Flutter client for moviegoers + zero-dependency Vanilla JS Admin Portal hosted via static delivery.
-* **Application Tier**: Python FastAPI modular service enforcing JWT verification (`ES256` via JWKS), lazy user profile upserts, atomic seat locking, idempotency keys, and audit logging.
-* **Data Tier**: Supabase PostgreSQL 15+ storing 15 strictly normalized (3NF) tables with foreign-key integrity and state-machine `CHECK` constraints.
+All client applications communicate exclusively with the FastAPI application tier over HTTPS REST endpoints (`/api/v1/*`). Direct client-to-database writes are prohibited, ensuring centralized validation of pricing snapshots, idempotency keys, and RBAC scopes.
 
 ---
 
-## ✨ Complete Feature Matrix
+## 5. Functional Modules and User Interface Architecture
 
-### 📱 1. Customer Application (`mobile-app/`)
-* **Unified Authentication & Lazy Profile Sync**: Email/password sign-in, sign-up, and Google OAuth backed by Supabase JWT verification and automatic server-side profile synchronization.
-* **Explore Hub & Dynamic Venue Filtering**: Spotlight Bento hero banner, search bar, release status filters (`NOW_SHOWING` / `COMING_SOON`), bookmarks, and a real-time **All Locations** selector filtering movies across 4 flagship Malaysian venues.
-* **Participating Venues & Exclusive Lineups**: Dedicated cards for 4 landmark cinemas (*Mid Valley City*, *KLCC*, *Tun Razak Exchange*, *IOI Resort City Putrajaya*); tapping any venue opens its configured hall capsules and exclusive screening lineup.
-* **Rich Film Details & Verified Trailers**: Displays LPF ratings (`U`, `P12`, `13`, `16`, `18`), runtime, synopsis, a **Credits & Production** card (`Director`, `Cast`, `Studio`), official YouTube trailers, and multi-date showtime selectors.
-* **4 Orthogonal Straight Seat-Grid Templates**: High-precision, 100% responsive straight-grid auditorium layouts (*Single Block 7×12*, *Three-Section IMAX/Atmos 4-10-4*, *Premiere Split 6-6 with Cross Aisle*, and *VIP Boutique 2-4-2*) with live `RM` tabular pricing and 1–6 seat per-order validation.
-* **5-Minute Atomic Hold & Malaysian RM Checkout**: Reserves seats with a live `05:00` tabular countdown, `Idempotency-Key` protection, localized payment method selection (*Touch 'n Go eWallet*, *FPX Online Banking*, *Credit / Debit Card*), and clean `Pay` settlement in **RM**.
-* **Perforated QR E-Tickets & 60-Minute Self-Service Refunds**: Issues one-seat-one-code digital passes (`TKT-XXXXXXXX` with QR payload) and enforces automated self-service refunds up to **60 minutes** prior to screening start.
-* **CineAI Movie Concierge**: Context-aware natural-language movie advisor with automatic multi-model fallback and a flush `64dp` bottom navigation bar (`FloatingGlassDock`) engineered for zero keyboard or input overlap.
+### 5.1 Customer Cross-Platform Application (`mobile-app/`)
+* **Authentication and Lazy Profile Upsert**: Supports email/password authentication and Google OAuth; first-time authenticated sessions automatically synchronize user records on the backend without email uniqueness collisions.
+* **Explore Hub and Dynamic Location Filtering**: Features a Spotlight Bento hero showcase, keyword search, release lifecycle filters (`NOW_SHOWING`, `COMING_SOON`), bookmarks, and a real-time **All Locations** venue filter across 4 Malaysian flagship cinemas.
+* **Participating Venues and Venue-Specific Lineups**: Displays 4 landmark venues (*Mid Valley City*, *KLCC*, *Tun Razak Exchange*, *IOI Resort City Putrajaya*); selecting any cinema navigates to `CinemaMoviesScreen` presenting its 5 configured auditoriums and exclusive screening catalog.
+* **Film Metadata, Credits, and Official Trailers**: Presents Malaysian LPF classifications (`U`, `P12`, `13`, `16`, `18`), runtime, clean plot synopses, a structured **Credits & Production** card (`Director`, `Cast`, `Studio`), verified official YouTube trailers, and date-tabbed showtimes.
+* **Orthogonal Straight-Grid Seat Selection**: Implements 4 real-world cinema seating templates (*Single Block 7x12*, *Three-Section IMAX/Atmos 4-10-4*, *Premiere Split 6-6 with Cross Aisle*, and *VIP Boutique 2-4-2*) enforcing a 1-to-6 seat limit and real-time **RM** tabular fare calculation.
+* **Idempotent Seat Hold and Malaysian RM Checkout**: Locks selected seats for **300 seconds** using client-generated `Idempotency-Key` headers, offering *Touch 'n Go eWallet*, *FPX Online Banking*, and *Credit / Debit Card* options settled strictly in **RM**.
+* **Perforated QR E-Tickets and 60-Minute Refund Cutoff**: Generates individual digital passes (`TKT-XXXXXXXX` with verifiable QR payloads) inside `PerforatedCinemaPass` and permits automated self-service refunds up to **60 minutes** before showtime start.
+* **CineAI Concierge and Flush Navigation Geometry**: Provides natural-language screening recommendations with multi-model fallback, paired with a fixed `64dp` flush bottom navigation dock (`FloatingGlassDock`) and keyboard-aware input inset handling.
 
-### 🖥️ 2. Cinema & Platform Admin Console (`admin-web/`)
-* **Multi-Cinema RBAC Gate**: Distinguishes `PLATFORM_ADMIN` (global chain visibility) from `CINEMA_ADMIN` (strictly scoped via `user_roles.cinema_id` to authorized venues only).
-* **Context-Aware Bento Telemetry & `Ctrl+K` Command Palette**: Top 4 live KPI cards dynamically shift focal highlight and contextual sub-metrics per active module, paired with a global `Ctrl+K` spotlight command launcher.
-* **Movies & CineAI Studio Modal**: Centered glass modal dialog featuring top-mounted **CineAI Auto-Fill** (auto-populating synopsis, director, cast, studio, LPF rating, and runtime), live vertical poster thumbnail preview, and multi-filter catalog search.
-* **Orthogonal Hall Workbench & Hall Chips**: Split-pane auditorium builder featuring a real-time stage preview (curved emerald-glow `SCREEN`, symmetric dual-side row labels, column ruler, `1 / 0.85` chair aspect ratio, automatic smart aisles such as `4 - 8 - 4`, and live Standard/VIP legend) alongside flex-wrap semantic Hall Chips (`Atmos`, `IMAX`, `Premiere`, `Beanie`, `VIP`) with inline quick-edit.
-* **Conflict-Guarded Showtime Dispatcher & Sticky Live Seat Inspector**: 12-column publisher computing estimated hall clearance (`runtime + 15m cleaning buffer`) with live overlap alerts, paired with a sticky split-pane **Live Seat Inspector** displaying real-time occupancy bars and anti-race seat refresh.
-* **Cinema-Scoped Orders & Audit Snapshot**: Instant search across order numbers (`MC...`), ticket codes (`TKT-...`), movies, and emails, status quick-pills with live confirmed `RM` totals, no-wrap MYT timestamps, and a right-hand **Order Snapshot Inspector** with 60-minute refund eligibility status and one-click jump to the corresponding showtime seat map.
-
----
-
-## 🛡️ Database Design (3NF) & Anti-Oversell Mechanics
-
-### Core 15-Table 3NF Schema Domains
-* **Identity & RBAC**: `users`, `roles`, `user_roles`
-* **Venue & Catalog**: `cinemas`, `auditoriums`, `seats`, `movies`, `showtimes`, `showtime_seats`
-* **Transactional & Fulfillment**: `orders`, `order_items`, `payments`, `tickets`, `refunds`
-* **Compliance & Governance**: `audit_logs`
-
-### Dual-Guard Seat Concurrency Control
-1. **Primary Guard — SQL Atomic Lazy Reclamation**: During `POST /api/v1/orders`, seats are locked in a single ACID transaction only where `status = 'AVAILABLE'` **or** `(status = 'HELD' AND hold_expires_at < NOW())`, atomically incrementing `version` and setting a **300-second (5-minute)** hold window. If affected rows `< requested seats`, the transaction immediately rolls back and returns `409 Conflict`.
-2. **Secondary Guard — Read-Time Projection & Cron Sweep**: `GET /api/v1/showtimes/{id}/seats` dynamically projects expired holds as selectable, while a `CRON_SECRET`-authenticated endpoint sweeps stale `PENDING_PAYMENT` orders into `EXPIRED` every 5 minutes.
+### 5.2 Cinema and Platform Administration Console (`admin-web/`)
+* **Role-Scoped Access Gateway**: Restricts portal entry to verified `PLATFORM_ADMIN` and `CINEMA_ADMIN` identities, automatically scoping branch administrators to their assigned `cinema_id`.
+* **Context-Aware Bento Telemetry and `Ctrl+K` Command Palette**: Four live top-level KPI cards (`CATALOG`, `SCHEDULE`, `OCCUPANCY`, `FINANCE`) dynamically adjust focal prominence and sub-captions per active module, complemented by a keyboard-driven `Ctrl+K` command launcher.
+* **Movie Catalog and CineAI Studio Modal**: Replaces long inline forms with a centered glass modal featuring top-mounted **CineAI Auto-Fill**, live vertical poster thumbnail preview, credits management, and multi-attribute filtering.
+* **Orthogonal Auditorium Workbench and Semantic Hall Chips**: Split-pane hall configurator rendering a live geometric stage preview (curved emerald-projection `SCREEN`, symmetric dual-side row labels, monospace column ruler, `1 / 0.85` chair aspect ratio, automatic smart aisles such as `4 - 8 - 4`, and Standard/VIP seat counts) alongside flex-wrap Hall Chips (`IMAX`, `Atmos`, `Premiere`, `Beanie`, `VIP`) with inline quick-edit.
+* **Conflict-Guarded Showtime Publisher and Split Seat Inspector**: Compact 12-column scheduler calculating estimated clearance (`movie duration + 15m turnover buffer`) with real-time hall overlap alerts, paired with a sticky right-hand **Live Seat Inspector** featuring occupancy progress bars and sequence-guarded seat refresh.
+* **Cinema-Scoped Orders Ledger and Audit Inspector**: Provides instant filtering across order numbers (`MC...`), ticket codes (`TKT-...`), venues, and status pills with live confirmed **RM** totals, non-wrapping MYT timestamps, a right-hand **Order Snapshot Inspector** evaluating 60-minute refund eligibility, and one-click navigation to the associated showtime seat map.
 
 ---
 
-## 📂 Repository Structure
+## 6. Relational Database Design and Concurrency Control
+
+### 6.1 Normalized 15-Table Schema (3NF)
+All tables in Supabase PostgreSQL 15+ satisfy **Third Normal Form (3NF)**, separating static physical hall topology (`seats`) from per-screening inventory (`showtime_seats`) and historical financial snapshots (`order_items`):
+
+* **Identity and Access Control**: `users`, `roles`, `user_roles`
+* **Venue Topology and Film Catalog**: `cinemas`, `auditoriums`, `seats`, `movies`, `showtimes`, `showtime_seats`
+* **Order Lifecycle and Fulfillment**: `orders`, `order_items`, `payments`, `tickets`, `refunds`
+* **Operational Governance**: `audit_logs`
+
+### 6.2 Dual-Guard Anti-Oversell Protocol
+1. **Atomic Write-Time Lazy Reclamation**: When executing `POST /api/v1/orders`, the transaction attempts an atomic conditional update on `showtime_seats` where `status = 'AVAILABLE'` OR `(status = 'HELD' AND hold_expires_at < NOW())`, incrementing `version` and assigning a new `hold_expires_at = NOW() + INTERVAL '300 seconds'`. If the updated row count does not match the requested seat count, the database immediately rolls back and returns `HTTP 409 Conflict`.
+2. **Read-Time Projection and Scheduled Sweep**: `GET /api/v1/showtimes/{id}/seats` projects expired holds as `AVAILABLE` in real time, while an authenticated operational cron endpoint (`POST /api/v1/ops/cleanup-expired-holds`) transitions stale `PENDING_PAYMENT` orders to `EXPIRED` every 5 minutes.
+
+---
+
+## 7. Repository Directory Structure
 
 ```text
 Megacine_Malaysia/
+├── Requirement_Specification/   # System DFDs (Context, L0, L1), ERD, and UML diagrams (.mmd & .svg)
+├── projext-spec/                # Project specification snapshots and normalization references
+├── docs/                        # Supplementary architecture notes and UI visual assets
 ├── backend/                     # FastAPI application tier (Python 3.11+)
 │   ├── app/
-│   │   ├── api/v1/              # REST routers (auth, catalog, orders, admin, ai, ops)
-│   │   ├── core/                # Config, JWT ES256 JWKS security, DB session
-│   │   ├── models/              # SQLAlchemy ORM entities (15 tables in 3NF)
-│   │   ├── schemas/             # Pydantic v2 request/response DTOs
-│   │   ├── services/            # Transactional booking, refund & admin business logic
-│   │   └── main.py              # FastAPI app entry, CORS & /admin static mount
-│   ├── scripts/                 # Admin promotion & database utility scripts
-│   └── tests/                   # Automated Pytest verification suite
+│   │   ├── api/v1/              # Versioned REST routers (auth, catalog, orders, admin, ai, ops)
+│   │   ├── core/                # Environment settings, ES256 JWKS verifier, async DB session
+│   │   ├── models/              # SQLAlchemy 2.0 ORM models (15 normalized 3NF tables)
+│   │   ├── schemas/             # Pydantic v2 request/response DTO contracts
+│   │   ├── services/            # ACID booking, refund, schedule overlap, and RBAC services
+│   │   └── main.py              # Application entrypoint, CORS policy, and /admin static mount
+│   ├── scripts/                 # Administrative role promotion and seeding utilities
+│   └── tests/                   # Module-categorized Pytest suite (26 test cases)
 ├── admin-web/                   # Cinema & Platform Admin Web Console
-│   ├── index.html               # Split-pane workbench, studio modal & command palette
-│   ├── styles.css               # PulseGate Deep Slate-Obsidian glass stylesheet
-│   ├── app.js                   # State, RBAC UI logic, smart-aisle stage & API client
-│   └── config.js                # API base URL & Supabase public client config
-├── mobile-app/                  # Flutter Cross-Platform Customer Client
+│   ├── index.html               # Split-pane layout, centered studio modal, and command dialog
+│   ├── styles.css               # PulseGate Deep Slate-Obsidian stylesheet
+│   ├── app.js                   # State management, smart-aisle renderer, and REST integration
+│   └── config.js                # Public runtime endpoint configuration
+├── mobile-app/                  # Flutter Cross-Platform Customer Application
 │   ├── lib/
-│   │   ├── config/              # Environment & API endpoint configuration
-│   │   ├── models/              # Strongly-typed Dart domain models
-│   │   ├── screens/             # 13 customer screens (Explore, Venues, SeatMap, Checkout, CineAI...)
-│   │   ├── services/            # HTTP API client & OAuth helper
-│   │   ├── theme/               # PulseGate color, typography & radius tokens
+│   │   ├── config/              # API base URL and client configuration
+│   │   ├── models/              # Immutable domain models and JSON serializers
+│   │   ├── screens/             # 13 customer workflow screens
+│   │   ├── services/            # HTTP client with idempotency and OAuth helpers
+│   │   ├── theme/               # PulseGate design tokens and tabular typography
 │   │   └── widgets/             # FloatingGlassDock, PerforatedCinemaPass, SpotlightBentoHero
 │   └── test/                    # Deterministic Flutter widget regression tests
-└── Requirement_Specification/   # DFD (Context, L0, L1), ERD & UML diagrams (Mermaid + SVG)
+├── scan_emojis.py               # Automated repository hygiene script enforcing zero-emoji policy
+└── README.md                    # System documentation and setup guide
 ```
 
 ---
 
-## 🚀 Getting Started
+## 8. Environment Setup and Execution
 
-### 1. Backend API & Admin Web (`backend/` & `admin-web/`)
-
+### 8.1 Backend Service and Admin Console
 ```bash
 cd backend
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-Configure `backend/.env` with your Supabase PostgreSQL connection string (`DATABASE_URL`), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CRON_SECRET`, and AI API key, then launch the server:
+Create `backend/.env` with `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CRON_SECRET`, and AI provider credentials, then start the server:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-* **OpenAPI Swagger UI**: `http://127.0.0.1:8000/docs`
+* **OpenAPI Documentation**: `http://127.0.0.1:8000/docs`
 * **Admin Web Console**: `http://127.0.0.1:8000/admin/`
 
-### 2. Flutter Customer App (`mobile-app/`)
-
+### 8.2 Flutter Customer Client
 ```bash
 cd mobile-app
 flutter pub get
-flutter run -d windows   # or -d chrome / Android emulator / physical device
+flutter run -d windows
 ```
 
-To build a release Android APK for submission or device testing:
-
+To compile a release Android package:
 ```bash
 flutter build apk --release
 ```
 
 ---
 
-## 🧪 Quality Gates & Automated Testing
+## 9. Verification and Quality Gates
+
+Run the full verification pipeline across all three tiers prior to deployment:
 
 ```bash
-# 1. Backend syntax & automated test suite (26 module-categorized cases)
+# 1. Zero-emoji repository hygiene check
+python scan_emojis.py
+
+# 2. Backend compilation and 26-case Pytest suite
 cd backend
 python -m py_compile app/main.py
 pytest
 
-# 2. Admin Web JavaScript syntax verification
+# 3. Admin Web JavaScript syntax validation
 node --check ../admin-web/app.js
 
-# 3. Flutter static analysis & widget test suite
+# 4. Flutter static analyzer and widget regression suite
 cd ../mobile-app
 flutter analyze
 flutter test
@@ -194,6 +216,6 @@ flutter test
 
 ---
 
-## 📄 Academic Notice
+## 10. Academic Declaration
 
-Developed for **AMCS2194 Mini Project** — demonstrating enterprise three-tier software engineering, relational 3NF schema governance, high-concurrency transactional safety, and cross-platform UI/UX craftsmanship.
+Submitted in fulfillment of the **AMCS2194 Mini Project** coursework requirements. All film titles, studio credits, and Malaysian venue names are utilized strictly for academic demonstration of enterprise three-tier software architecture and transactional database systems.
