@@ -26,7 +26,7 @@ This repository is organized to maintain direct, verifiable traceability with **
 | Documentation Section | Academic Deliverable Scope | Corresponding Repository Artifacts |
 |---|---|---|
 | **Chapter 1: Project Ideation and Development** | Problem Identification, Solution Brainstorming, Project Objectives, Cost-Benefit Analysis, and Impact | Dual-guard concurrency engine, multi-cinema RBAC isolation, and zero-cost cloud deployment topology (Render, Supabase, UptimeRobot) |
-| **Chapter 2.1 - 2.2: Requirement Specification** | Functional/Non-Functional Requirements, Context DFD, Level 0 DFD (Processes 1.0 - 6.0), Level 1 DFD, Activity Diagram, Sequence Diagram, and UML Class Diagram | `Requirement_Specification/`, `projext-spec/`, and `docs/` (Mermaid `.mmd` definitions and rendered `.svg` specification diagrams) |
+| **Chapter 2.1 - 2.2: Requirement Specification** | Functional/Non-Functional Requirements, Context DFD, Level 0 DFD (Processes 1.0 - 6.0), Level 1 DFD, Activity Diagram, Sequence Diagram, and UML Class Diagram | `Requirement_Specification/` and `docs/` (Mermaid `.mmd` definitions and rendered `.svg` specification diagrams) |
 | **Chapter 2.3: Database Design** | Entity Relationship Diagram (ERD), UNF -> 1NF -> 2NF -> 3NF Normalization Proof, and Data Dictionary | `backend/app/models/entities.py` (15 PostgreSQL 15+ tables utilizing `UUID` primary keys, `NUMERIC(10,2)` RM currency precision, and `CHECK` state constraints) |
 | **Chapter 3: Project Implementation** | Development Environment, Three-Tier Architecture, Master Layout, UI Design, Input Validation, and Core Modules | `backend/` (FastAPI REST API), `mobile-app/` (Flutter Customer Client), and `admin-web/` (Operations Portal) |
 | **Chapter 4: Project Testing and Validation** | Software Test Plan, Module-Categorized Test Cases (`TC-AUTH` through `TC-OPS`), Static Analysis, and Multi-Client UAT | `backend/tests/` (26 automated Pytest cases) and `mobile-app/test/` (5 deterministic Flutter widget tests) |
@@ -144,7 +144,6 @@ All tables in Supabase PostgreSQL 15+ satisfy **Third Normal Form (3NF)**, separ
 ```text
 Megacine_Malaysia/
 ├── Requirement_Specification/   # System DFDs (Context, L0, L1), ERD, and UML diagrams (.mmd & .svg)
-├── projext-spec/                # Project specification snapshots and normalization references
 ├── docs/                        # Supplementary architecture notes and UI visual assets
 ├── backend/                     # FastAPI application tier (Python 3.11+)
 │   ├── app/
