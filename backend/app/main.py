@@ -19,7 +19,7 @@ settings = get_settings()
 
 app = FastAPI(
     title="Megacine Malaysia API",
-    version="1.1.6",
+    version="1.1.9",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -58,4 +58,4 @@ if ADMIN_WEB_DIR.is_dir():
 
 @app.get("/", include_in_schema=False)
 async def root_redirect() -> RedirectResponse:
-    return RedirectResponse(url="/admin/?v=7" if ADMIN_WEB_DIR.is_dir() else "/docs")
+    return RedirectResponse(url="/admin/?v=11" if ADMIN_WEB_DIR.is_dir() else "/docs")

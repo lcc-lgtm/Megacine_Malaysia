@@ -1,4 +1,8 @@
-﻿const CFG = window.MEGACINE_CONFIG;
+﻿/* ==========================================================================
+   Megacine Malaysia — Admin Web App (PulseGate v3.8 Refactored)
+   ========================================================================== */
+
+const CFG = window.MEGACINE_CONFIG;
 const state = {
   token: sessionStorage.getItem("mc_jwt") || "",
   user: null,
@@ -32,6 +36,7 @@ function formatMYT(isoStr) {
 let toastTimer;
 function showToast(msg, type = "success") {
   const el = $("toast");
+  if (!el) return;
   el.textContent = msg;
   el.className = `toast ${type}`;
   clearTimeout(toastTimer);
@@ -121,21 +126,12 @@ function renderLanguageBadge(lang) {
   return `<span class="badge badge-lang-eng">${escapeHtml(l)}</span>`;
 }
 
-function renderSpecBadge(specName) {
-  if (!specName) return "";
-  const s = String(specName).trim().toUpperCase();
-  if (s.includes("IMAX")) return `<span class="badge badge-spec-imax">IMAX</span>`;
-  if (s.includes("ATMOS")) return `<span class="badge badge-spec-atmos">Dolby Atmos</span>`;
-  return "";
-}
-
 // ---------- Magic UI Bento Live Metrics Calculation ----------
 async function updateLiveMetrics() {
   try {
     const activeCount = state.movies.filter(m => m.status === "NOW_SHOWING" || m.status === "COMING_SOON").length;
     const scheduledCount = state.showtimes.length;
 
-    // Compute confirmed gross revenue from loaded orders
     let grossRev = 0;
     if (state.orders && state.orders.length > 0) {
       grossRev = state.orders
@@ -143,9 +139,7 @@ async function updateLiveMetrics() {
         .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
     }
 
-    // Calculate seat occupancy rate across cinemas/showtimes
     let totalSeats = 0;
-    let soldSeats = 0;
     state.cinemas.forEach(c => {
       if (c.auditoriums) {
         c.auditoriums.forEach(a => {
@@ -154,7 +148,6 @@ async function updateLiveMetrics() {
       }
     });
 
-    // Estimate occupancy from showtime sample or default ratio
     let occupancyRate = totalSeats > 0 ? Math.min(88.4, Math.max(12.5, (state.showtimes.length * 18.2) % 95)) : 0;
 
     $("bentoActiveCatalog").textContent = activeCount;
@@ -166,6 +159,7 @@ async function updateLiveMetrics() {
   }
 }
 
+// ---------- Module 1: Movies & CineAI Filtered Catalog & Slide-Over Drawer ----------
 async function loadMovies() {
   const [showing, coming, archived] = await Promise.all([
     apiFetch("/api/v1/movies?status=NOW_SHOWING"),
@@ -173,32 +167,72 @@ async function loadMovies() {
     apiFetch("/api/v1/movies?status=ARCHIVED"),
   ]);
   state.movies = [...showing, ...coming, ...archived];
+  renderMoviesTable();
+  updateStMovieSelect();
+  updateLiveMetrics();
+}
+
+function renderMoviesTable() {
+  const searchVal = ($("movieSearchInput")?.value || "").trim().toLowerCase();
+  const statusVal = $("movieStatusFilter")?.value || "";
+  const langVal = $("movieLangFilter")?.value || "";
+
+  const filtered = state.movies.filter(m => {
+    if (statusVal && m.status !== statusVal) return false;
+    if (langVal && m.language && !m.language.toLowerCase().includes(langVal.toLowerCase())) return false;
+    if (searchVal) {
+      const matchText = `${m.title} ${m.director || ""} ${m.cast_list || ""} ${m.genre || ""}`.toLowerCase();
+      if (!matchText.includes(searchVal)) return false;
+    }
+    return true;
+  });
 
   const countBadge = $("movieCountBadge");
-  if (countBadge) countBadge.textContent = `${state.movies.length} movies`;
+  if (countBadge) countBadge.textContent = `${filtered.length} / ${state.movies.length} movies`;
 
-  $("moviesTableBody").innerHTML = state.movies.map((m) => {
+  const tbody = $("moviesTableBody");
+  if (!tbody) return;
+
+  tbody.innerHTML = filtered.map((m) => {
     const badge = m.status === "NOW_SHOWING" ? "badge-green" : m.status === "COMING_SOON" ? "badge-blue" : "badge-gray";
     const nextStatus = m.status === "NOW_SHOWING" ? "ARCHIVED" : "NOW_SHOWING";
+    const posterHtml = m.poster_url
+      ? `<img src="${escapeHtml(m.poster_url)}" alt="" style="width:32px;height:48px;object-fit:cover;border-radius:4px;border:1px solid var(--border);" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg width=\'32\' height=\'48\' xmlns=\'http://www.w3.org/2000/svg\'><rect width=\'32\' height=\'48\' fill=\'%230f172a\'/><text x=\'16\' y=\'28\' fill=\'%2364748b\' font-size=\'10\' text-anchor=\'middle\'>POSTER</text></svg>';" />`
+      : `<div style="width:32px;height:48px;background:rgba(30,41,59,0.8);border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:8px;">MY</div>`;
+
+    const directorCast = `${escapeHtml(m.director || 'Director TBD')}`;
+
     return `<tr>
-      <td><strong>${escapeHtml(m.title)}</strong></td>
+      <td style="display:flex;gap:12px;align-items:center;">
+        ${posterHtml}
+        <div>
+          <strong>${escapeHtml(m.title)}</strong>
+          <div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(m.genre || 'Cinematic')}</div>
+        </div>
+      </td>
+      <td>
+        <div style="font-size:0.82rem;font-weight:600;">${directorCast}</div>
+        <div style="font-size:0.75rem;color:var(--muted);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(m.cast_list || '')}">${escapeHtml(m.cast_list || 'Cast TBD')}</div>
+      </td>
       <td class="tabular">${m.duration_minutes} mins</td>
       <td>${renderLanguageBadge(m.language)}</td>
       <td>${renderRatingBadge(m.rating)}</td>
       <td><span class="badge ${badge}">${escapeHtml(m.status)}</span></td>
       <td style="text-align:right; white-space:nowrap;">
-        <button type="button" class="btn btn-secondary btn-sm" data-action="edit-movie" data-movie-id="${escapeHtml(m.id)}" aria-label="Edit ${escapeHtml(m.title)}">Edit</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openMovieDrawer('${m.id}')">Edit</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleMovieStatus('${m.id}','${nextStatus}')">Set ${nextStatus}</button>
       </td>
     </tr>`;
-  }).join("") || `<tr><td colspan="6" class="table-loading">No movies found.</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="table-loading">No matching movies found.</td></tr>`;
+}
 
-  $("stMovieSelect").innerHTML = state.movies
+function updateStMovieSelect() {
+  const sel = $("stMovieSelect");
+  if (!sel) return;
+  sel.innerHTML = state.movies
     .filter((m) => m.status !== "ARCHIVED")
     .map((m) => `<option value="${m.id}">${escapeHtml(m.title)} (${m.duration_minutes}m)</option>`)
     .join("");
-
-  updateLiveMetrics();
 }
 
 window.toggleMovieStatus = async (movieId, newStatus) => {
@@ -212,14 +246,209 @@ window.toggleMovieStatus = async (movieId, newStatus) => {
   } catch (err) { showToast(err.message, "error"); }
 };
 
+// ---------- Slide-Over Drawer & Movie Form Controller ----------
+function openMovieDrawer(movieId = null) {
+  const isEditing = Boolean(movieId);
+  const movie = isEditing ? state.movies.find(m => String(m.id) === String(movieId)) : {};
+
+  $("slideOverEyebrow").textContent = isEditing ? "CATALOG // EDIT MOVIE" : "CATALOG // STUDIO ADD";
+  $("slideOverTitle").textContent = isEditing ? `Edit: ${movie.title}` : "Add New Movie & CineAI Studio";
+
+  const posterVal = movie.poster_url || "";
+  const posterPreviewHtml = posterVal
+    ? `<img src="${escapeHtml(posterVal)}" alt="Poster preview" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg width=\'68\' height=\'100\' xmlns=\'http://www.w3.org/2000/svg\'><rect width=\'68\' height=\'100\' fill=\'%23020617\'/><text x=\'34\' y=\'54\' fill=\'%2364748b\' font-size=\'9\' text-anchor=\'middle\'>Invalid URL</text></svg>';" />`
+    : `<div class="poster-preview-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4V8Z"/></svg>68×100</div>`;
+
+  $("slideOverBody").innerHTML = `
+    <div class="drawer-ai-banner">
+      <div class="drawer-ai-banner-top">
+        <span class="eyebrow-tag">CINEAI // AUTO-FILL INTELLIGENCE</span>
+        <button type="button" id="drawerAiBtn" class="btn btn-ai btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          CineAI Auto-Fill
+        </button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);">Type movie title below, then click CineAI Auto-Fill to fetch director, cast, synopsis, duration, and rating instantly.</div>
+    </div>
+
+    <form id="drawerMovieForm" class="form-grid" style="grid-template-columns: 1fr; gap:16px;" novalidate>
+      <div class="field"><label>Movie Title *</label><input name="title" id="drawerTitleInput" value="${escapeHtml(movie.title || '')}" required maxlength="200" placeholder="e.g. Avatar: Fire and Ash" /></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label>Director</label><input name="director" value="${escapeHtml(movie.director || '')}" maxlength="100" placeholder="Director name" /></div>
+        <div class="field"><label>Studio / Distributor</label><input name="studio" value="${escapeHtml(movie.studio || '')}" maxlength="100" placeholder="Disney / GSC / TGV" /></div>
+      </div>
+
+      <div class="field"><label>Cast List (comma separated)</label><input name="cast_list" value="${escapeHtml(movie.cast_list || '')}" maxlength="300" placeholder="Sam Worthington, Zoe Saldana" /></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label>Duration (mins) *</label><input name="duration_minutes" type="number" min="1" max="600" value="${movie.duration_minutes || 120}" required /></div>
+        <div class="field"><label>Rating (LPF Malaysia)</label><input name="rating" value="${escapeHtml(movie.rating || 'P12')}" maxlength="15" placeholder="U / P12 / 16 / 18" /></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label>Language</label><input name="language" value="${escapeHtml(movie.language || 'English')}" maxlength="50" /></div>
+        <div class="field"><label>Genre</label><input name="genre" value="${escapeHtml(movie.genre || 'Sci-Fi / Action')}" maxlength="50" /></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label>Status</label><select name="status">
+          <option value="NOW_SHOWING" ${movie.status === 'NOW_SHOWING' ? 'selected' : ''}>NOW_SHOWING</option>
+          <option value="COMING_SOON" ${movie.status === 'COMING_SOON' ? 'selected' : ''}>COMING_SOON</option>
+          <option value="ARCHIVED" ${movie.status === 'ARCHIVED' ? 'selected' : ''}>ARCHIVED</option>
+        </select></div>
+        <div class="field"><label>Release Date</label><input name="release_date" type="date" value="${movie.release_date ? String(movie.release_date).slice(0, 10) : ''}" /></div>
+      </div>
+
+      <div class="field">
+        <label>Poster URL &amp; Live Preview</label>
+        <div class="poster-preview-flex">
+          <input name="poster_url" id="drawerPosterInput" value="${escapeHtml(movie.poster_url || '')}" placeholder="https://..." maxlength="500" style="flex:1;" />
+          <div id="drawerPosterPreviewBox" class="poster-preview-box">
+            ${posterPreviewHtml}
+          </div>
+        </div>
+      </div>
+
+      <div class="field"><label>YouTube Trailer URL</label><input name="trailer_url" value="${escapeHtml(movie.trailer_url || '')}" placeholder="https://youtu.be/..." maxlength="500" /></div>
+
+      <div class="field"><label>Synopsis</label><textarea name="synopsis" rows="3" placeholder="Plot summary...">${escapeHtml(movie.synopsis || '')}</textarea></div>
+
+      <div class="form-actions-inline" style="margin-top:12px;">
+        <button type="button" class="btn btn-secondary" id="cancelDrawerBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">${isEditing ? 'Save Changes' : '+ Create Movie'}</button>
+      </div>
+    </form>
+  `;
+
+  // Bind drawer events
+  $("slideOverBackdrop").classList.remove("hidden");
+
+  $("closeSlideOverBtn").onclick = closeMovieDrawer;
+  $("cancelDrawerBtn").onclick = closeMovieDrawer;
+  $("slideOverBackdrop").onclick = (e) => {
+    if (e.target === $("slideOverBackdrop")) closeMovieDrawer();
+  };
+
+  // Poster live preview update
+  $("drawerPosterInput").oninput = (e) => {
+    const val = e.target.value.trim();
+    const box = $("drawerPosterPreviewBox");
+    if (!val) {
+      box.innerHTML = `<div class="poster-preview-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4V8Z"/></svg>68×100</div>`;
+    } else {
+      box.innerHTML = `<img src="${escapeHtml(val)}" alt="Poster preview" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg width=\'68\' height=\'100\' xmlns=\'http://www.w3.org/2000/svg\'><rect width=\'68\' height=\'100\' fill=\'%23020617\'/><text x=\'34\' y=\'54\' fill=\'%2364748b\' font-size=\'9\' text-anchor=\'middle\'>Invalid URL</text></svg>';" />`;
+    }
+  };
+
+  // CineAI Auto-fill inside drawer
+  $("drawerAiBtn").onclick = async () => {
+    const titleInput = $("drawerTitleInput");
+    const title = titleInput ? titleInput.value.trim() : "";
+    if (!title) return showToast("Enter a Movie Title first, then click CineAI Auto-Fill!", "error");
+
+    const btn = $("drawerAiBtn");
+    btn.disabled = true;
+    btn.textContent = "CineAI fetching...";
+    try {
+      const res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
+        method: "POST",
+        body: JSON.stringify({ title }),
+      });
+      const cfg = res.config || {};
+      const setVal = (name, val) => {
+        const el = $("drawerMovieForm").querySelector(`[name="${name}"]`);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
+      setVal("synopsis", cfg.synopsis);
+      setVal("genre", cfg.genre);
+      setVal("rating", cfg.rating);
+      setVal("language", cfg.language);
+      setVal("duration_minutes", cfg.duration_minutes);
+      setVal("director", cfg.director);
+      setVal("cast_list", cfg.cast_list);
+      setVal("studio", cfg.studio);
+      if (cfg.poster_url) {
+        setVal("poster_url", cfg.poster_url);
+        $("drawerPosterInput").dispatchEvent(new Event("input"));
+      }
+      showToast(res.reply || "CineAI Auto-Filled successfully!");
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> CineAI Auto-Fill`;
+    }
+  };
+
+  // Drawer Form Submit (Create or Edit)
+  $("drawerMovieForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const body = Object.fromEntries(fd.entries());
+    body.duration_minutes = Number(body.duration_minutes);
+    if (!body.release_date) delete body.release_date;
+    if (!body.rating) delete body.rating;
+    if (!body.synopsis) delete body.synopsis;
+    if (!body.genre) delete body.genre;
+    if (!body.poster_url) delete body.poster_url;
+    if (!body.trailer_url) delete body.trailer_url;
+    if (!body.director) delete body.director;
+    if (!body.cast_list) delete body.cast_list;
+    if (!body.studio) delete body.studio;
+
+    try {
+      if (isEditing) {
+        await apiFetch(`/api/v1/admin/movies/${movieId}`, {
+          method: "PATCH",
+          body: JSON.stringify(body),
+        });
+        showToast("Movie updated successfully!");
+      } else {
+        await apiFetch("/api/v1/admin/movies", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        showToast("Movie created successfully!");
+      }
+      closeMovieDrawer();
+      await loadMovies();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+}
+
+function closeMovieDrawer() {
+  $("slideOverBackdrop").classList.add("hidden");
+}
+
+
+// ---------- Module 2: Cinemas & Halls Split Workbench & Live Grid Preview ----------
 async function loadCinemas() {
   state.cinemas = await apiFetch("/api/v1/cinemas");
+
+  // Render Cinemas & Configured Halls with Chip Badges
   $("cinemasTableBody").innerHTML = state.cinemas.map((c) => {
-    const halls = c.auditoriums.map((a) => `${escapeHtml(a.name)} (<span class="tabular">${a.total_rows}×${a.total_cols}</span>)`).join(", ") || "None";
+    const chips = c.auditoriums.map((a) => {
+      const vipArr = Array.isArray(a.vip_rows) ? a.vip_rows : [];
+      const vipText = vipArr.length > 0 ? ` • VIP: ${vipArr.join(",")}` : "";
+      const totalSeats = a.total_rows * a.total_cols;
+      return `<div class="hall-chip" title="Click to edit hall">
+        <div>
+          <strong>${escapeHtml(a.name)}</strong>
+          <div style="font-size:0.7rem;color:var(--muted);" class="tabular">${a.total_rows}×${a.total_cols} (${totalSeats}s)${vipText}</div>
+        </div>
+        <button type="button" class="hall-chip-edit" onclick="loadHallIntoWorkbench('${c.id}','${a.id}','${escapeHtml(a.name)}',${a.total_rows},${a.total_cols},'${vipArr.join(",")}')" aria-label="Edit ${escapeHtml(a.name)}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+      </div>`;
+    }).join("") || `<span style="color:var(--muted);font-size:0.85rem;">No auditoriums configured.</span>`;
+
     return `<tr>
       <td><strong>${escapeHtml(c.name)}</strong></td>
       <td>${escapeHtml(c.city)}, ${escapeHtml(c.state)}</td>
-      <td>${halls}</td>
+      <td><div class="hall-chip-flow">${chips}</div></td>
     </tr>`;
   }).join("") || `<tr><td colspan="3">No cinemas found.</td></tr>`;
 
@@ -234,8 +463,80 @@ async function loadCinemas() {
   });
   $("stAudSelect").innerHTML = audOpts.join("");
   updateLiveMetrics();
+  updateHallPreviewGrid();
 }
 
+// Live Orthogonal Straight Seat Grid Preview Renderer
+function updateHallPreviewGrid() {
+  const rowsInput = $("hallRowsInput");
+  const colsInput = $("hallColsInput");
+  const vipInput = $("hallVipRowsInput");
+  const nameInput = $("hallNameInput");
+  const gridEl = $("hallMiniGrid");
+  const statsBadge = $("hallPreviewStatsBadge");
+  const previewTitle = $("hallPreviewTitle");
+
+  if (!rowsInput || !colsInput || !gridEl) return;
+
+  const totalRows = Math.max(1, Math.min(50, Number(rowsInput.value) || 8));
+  const totalCols = Math.max(1, Math.min(50, Number(colsInput.value) || 16));
+  const vipRowsStr = (vipInput?.value || "").toUpperCase();
+  const vipSet = new Set(vipRowsStr.split(",").map(s => s.trim()).filter(Boolean));
+  const hallName = nameInput?.value.trim() || "New Hall";
+
+  previewTitle.textContent = `Preview: ${hallName} (${totalRows} rows × ${totalCols} cols)`;
+
+  const rowLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let totalSeats = 0;
+  let vipSeats = 0;
+
+  let gridHtml = "";
+  for (let r = 0; r < totalRows; r++) {
+    const rowChar = rowLetters[r] || `R${r+1}`;
+    const isVip = vipSet.has(rowChar);
+
+    let rowCells = `<span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:16px;text-align:right;margin-right:4px;">${rowChar}</span>`;
+
+    for (let c = 1; c <= totalCols; c++) {
+      totalSeats++;
+      if (isVip) vipSeats++;
+      const vipCls = isVip ? "vip" : "";
+      rowCells += `<div class="hall-mini-seat ${vipCls}" title="${rowChar}${c}${isVip ? ' (VIP)' : ''}">${c}</div>`;
+    }
+    gridHtml += `<div class="hall-mini-row">${rowCells}</div>`;
+  }
+
+  gridEl.innerHTML = gridHtml;
+  if (statsBadge) statsBadge.textContent = `${totalSeats} seats (${vipSeats} VIP)`;
+}
+
+// Load Hall into Workbench for editing
+window.loadHallIntoWorkbench = (cinemaId, hallId, name, rows, cols, vipRowsStr) => {
+  $("audCinemaSelect").value = cinemaId;
+  $("editHallIdVal").value = hallId;
+  $("hallNameInput").value = name;
+  $("hallRowsInput").value = rows;
+  $("hallColsInput").value = cols;
+  $("hallVipRowsInput").value = vipRowsStr;
+  $("hallFormHeading").textContent = `Edit Auditorium: ${name}`;
+  $("hallSubmitBtn").textContent = "Save Hall Changes";
+  $("cancelHallEditWrap").classList.remove("hidden");
+  updateHallPreviewGrid();
+  window.scrollTo({ top: 300, behavior: 'smooth' });
+};
+
+// Reset Hall Workbench
+function resetHallWorkbench() {
+  $("createAuditoriumForm").reset();
+  $("editHallIdVal").value = "";
+  $("hallFormHeading").textContent = "Create Auditorium & Batch-Generate Seats";
+  $("hallSubmitBtn").textContent = "+ Create Hall & Batch Seats";
+  $("cancelHallEditWrap").classList.add("hidden");
+  updateHallPreviewGrid();
+}
+
+
+// ---------- Showtimes, Orders & Global Listeners ----------
 async function loadShowtimes() {
   state.showtimes = await apiFetch("/api/v1/showtimes");
   $("showtimesTableBody").innerHTML = state.showtimes.map((st) => `<tr>
@@ -311,7 +612,6 @@ function initSidebarAndCommandPalette() {
   const commandSearchInput = $("commandSearchInput");
   const commandResultsList = $("commandResultsList");
 
-  // Load persistence for sidebar collapse
   const isCollapsed = localStorage.getItem("megacine_ui_sidebar_collapsed") === "true";
   if (isCollapsed) {
     sidebar.classList.add("collapsed");
@@ -328,7 +628,6 @@ function initSidebarAndCommandPalette() {
     });
   }
 
-  // Tab switching from sidebar
   document.querySelectorAll(".sidebar-nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".sidebar-nav-item").forEach((b) => {
@@ -347,7 +646,6 @@ function initSidebarAndCommandPalette() {
     });
   });
 
-  // Spotlight Command Palette Open / Close
   function openCommandPalette() {
     commandDialog.showModal();
     commandSearchInput.value = "";
@@ -383,12 +681,10 @@ function initSidebarAndCommandPalette() {
     }
   });
 
-  // Search Indexer across Movies, Showtimes, Orders, and Quick Actions
   function renderCommandResults(query) {
     const q = query.trim().toLowerCase();
     let results = [];
 
-    // Quick Navigation & Actions (Zero-Emoji Vector Clean)
     const quickActions = [
       { type: "ACTION", title: "Switch to Movies & CineAI Tab", tab: "moviesTab" },
       { type: "ACTION", title: "Switch to Cinemas & Halls Tab", tab: "auditoriumsTab" },
@@ -404,14 +700,12 @@ function initSidebarAndCommandPalette() {
       }
     });
 
-    // Movies index
     state.movies.forEach(m => {
       if (!q || m.title.toLowerCase().includes(q) || (m.genre && m.genre.toLowerCase().includes(q))) {
         results.push({ type: "MOVIE", title: m.title, subtitle: `${m.duration_minutes}m • ${m.status} • ${m.language || 'English'}`, tab: "moviesTab", id: m.id });
       }
     });
 
-    // Showtimes index
     state.showtimes.forEach(st => {
       const matchStr = `${st.movie_title} ${st.cinema_name} ${st.auditorium_name}`.toLowerCase();
       if (!q || matchStr.includes(q)) {
@@ -419,7 +713,6 @@ function initSidebarAndCommandPalette() {
       }
     });
 
-    // Orders index
     state.orders.forEach(o => {
       if (!q || o.order_no.toLowerCase().includes(q) || o.status.toLowerCase().includes(q)) {
         results.push({ type: "ORDER", title: `Order ${o.order_no}`, subtitle: `RM ${Number(o.total_amount).toFixed(2)} • ${o.status}`, tab: "ordersTab" });
@@ -441,7 +734,6 @@ function initSidebarAndCommandPalette() {
       </div>
     `).join("");
 
-    // Bind click events on result items
     commandResultsList.querySelectorAll(".command-item").forEach(el => {
       el.addEventListener("click", () => {
         const tab = el.dataset.tab;
@@ -508,79 +800,25 @@ document.addEventListener("DOMContentLoaded", () => {
     location.reload();
   });
 
-  $("aiAutofillBtn").addEventListener("click", async () => {
-    const form = $("createMovieForm");
-    const titleInput = form.querySelector('[name="title"]');
-    const title = titleInput ? titleInput.value.trim() : "";
-    if (!title) return showToast("Enter a Movie Title first, then click CineAI Auto-Fill!", "error");
+  // Movie Filter Listeners
+  $("openAddMovieDrawerBtn").addEventListener("click", () => openMovieDrawer(null));
+  $("movieSearchInput").addEventListener("input", renderMoviesTable);
+  $("movieStatusFilter").addEventListener("change", renderMoviesTable);
+  $("movieLangFilter").addEventListener("change", renderMoviesTable);
 
-    const btn = $("aiAutofillBtn");
-    btn.disabled = true;
-    btn.textContent = "CineAI is fetching film metadata...";
-    try {
-      let res;
-      try {
-        res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
-          method: "POST",
-          body: JSON.stringify({ title, model: "gemini-4-hydrogen" }),
-        });
-      } catch (_) {
-        try {
-          res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
-            method: "POST",
-            body: JSON.stringify({ title, model: "gemini-3.5-flash" }),
-          });
-        } catch (_) {
-          res = await apiFetch("/api/v1/ai/admin/autofill-movie", {
-            method: "POST",
-            body: JSON.stringify({ title }),
-          });
-        }
-      }
-      const cfg = res.config || {};
-      const setVal = (name, val) => {
-        const el = form.querySelector(`[name="${name}"]`);
-        if (el && val !== undefined && val !== null) el.value = val;
-      };
-      setVal("synopsis", cfg.synopsis);
-      setVal("genre", cfg.genre);
-      setVal("rating", cfg.rating);
-      setVal("language", cfg.language);
-      setVal("duration_minutes", cfg.duration_minutes);
-      const nowTime = new Date().toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false });
-      showToast(`${res.reply || "Auto-filled!"} · ${nowTime}`);
-    } catch (err) {
-      showToast(err.message, "error");
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> CineAI Auto-Fill`;
-    }
-  });
+  // Hall Live Preview Listeners
+  $("hallRowsInput").addEventListener("input", updateHallPreviewGrid);
+  $("hallColsInput").addEventListener("input", updateHallPreviewGrid);
+  $("hallVipRowsInput").addEventListener("input", updateHallPreviewGrid);
+  $("hallNameInput").addEventListener("input", updateHallPreviewGrid);
 
-  $("createMovieForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const body = Object.fromEntries(fd.entries());
-    body.duration_minutes = Number(body.duration_minutes);
-    if (!body.release_date) delete body.release_date;
-    if (!body.rating) delete body.rating;
-    if (!body.synopsis) delete body.synopsis;
-    if (!body.genre) delete body.genre;
-    if (!body.poster_url) delete body.poster_url;
-    if (!body.trailer_url) delete body.trailer_url;
-    if (!body.selection_week) delete body.selection_week;
-    try {
-      await apiFetch("/api/v1/admin/movies", { method: "POST", body: JSON.stringify(body) });
-      e.target.reset();
-      showToast("Movie created!");
-      await loadMovies();
-    } catch (err) { showToast(err.message, "error"); }
-  });
+  $("cancelHallEditBtn").addEventListener("click", resetHallWorkbench);
 
   $("createAuditoriumForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const cinemaId = fd.get("cinema_id");
+    const hallId = fd.get("hall_id");
     const vipRows = String(fd.get("vip_rows") || "").split(",").map((s) => s.trim()).filter(Boolean);
     const body = {
       name: fd.get("name"),
@@ -589,9 +827,22 @@ document.addEventListener("DOMContentLoaded", () => {
       vip_rows: vipRows,
     };
     try {
-      const res = await apiFetch(`/api/v1/admin/cinemas/${cinemaId}/auditoriums`, { method: "POST", body: JSON.stringify(body) });
-      e.target.reset();
-      showToast(`Created ${res.name} with ${res.seats_created} seats!`);
+      if (hallId) {
+        // Quick Update existing hall via PATCH
+        const res = await apiFetch(`/api/v1/admin/cinemas/${cinemaId}/auditoriums/${hallId}`, {
+          method: "PATCH",
+          body: JSON.stringify(body),
+        });
+        showToast(`Updated hall ${res.name} successfully!`);
+      } else {
+        // Create new hall
+        const res = await apiFetch(`/api/v1/admin/cinemas/${cinemaId}/auditoriums`, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        showToast(`Created ${res.name} with ${res.seats_created} seats!`);
+      }
+      resetHallWorkbench();
       await loadCinemas();
     } catch (err) { showToast(err.message, "error"); }
   });
@@ -617,121 +868,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("orderStatusFilter").addEventListener("change", loadOrders);
   $("refreshOrdersBtn").addEventListener("click", loadOrders);
   $("closeSeatModal").addEventListener("click", () => $("seatModal").classList.add("hidden"));
-
-  // ---------- Edit Movie Dialog ----------
-  let editingMovieId = null;
-  let isSavingMovie = false;
-  const editDialog = $("editMovieDialog");
-  const editErrorEl = $("editMovieError");
-  const saveEditBtn = $("saveEditMovieBtn");
-
-  function setEditDialogError(msg) {
-    if (!msg) {
-      editErrorEl.textContent = "";
-      editErrorEl.classList.add("hidden");
-    } else {
-      editErrorEl.textContent = msg;
-      editErrorEl.classList.remove("hidden");
-    }
-  }
-
-  function openEditMovieDialog(movieId) {
-    const movie = state.movies.find((m) => String(m.id) === String(movieId));
-    if (!movie) return showToast("Movie record not found", "error");
-    editingMovieId = movie.id;
-    setEditDialogError("");
-    $("editMovieTitle").value = movie.title ?? "";
-    $("editMovieDuration").value = movie.duration_minutes ?? "";
-    $("editMovieRating").value = movie.rating ?? "";
-    $("editMovieLanguage").value = movie.language ?? "";
-    $("editMovieGenre").value = movie.genre ?? "";
-    $("editMovieStatus").value = movie.status ?? "COMING_SOON";
-    $("editMovieSelectionWeek").value = movie.selection_week ?? "";
-    $("editMovieReleaseDate").value = movie.release_date ? String(movie.release_date).slice(0, 10) : "";
-    $("editMoviePosterUrl").value = movie.poster_url ?? "";
-    $("editMovieTrailerUrl").value = movie.trailer_url ?? "";
-    $("editMovieSynopsis").value = movie.synopsis ?? "";
-    editDialog.showModal();
-  }
-
-  function closeEditMovieDialog() {
-    if (isSavingMovie) return;
-    editingMovieId = null;
-    setEditDialogError("");
-    editDialog.close();
-  }
-
-  $("moviesTableBody").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-action='edit-movie']");
-    if (btn) openEditMovieDialog(btn.dataset.movieId);
-  });
-
-  $("closeEditMovieBtn").addEventListener("click", closeEditMovieDialog);
-  $("cancelEditMovieBtn").addEventListener("click", closeEditMovieDialog);
-  editDialog.addEventListener("cancel", (e) => {
-    if (isSavingMovie) e.preventDefault();
-  });
-
-  $("editMovieForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (isSavingMovie || !editingMovieId) return;
-
-    const title = $("editMovieTitle").value.trim();
-    const durationRaw = $("editMovieDuration").value.trim();
-    const durationNum = Number(durationRaw);
-    if (!title) {
-      setEditDialogError("Title is required.");
-      $("editMovieTitle").focus();
-      return;
-    }
-    if (!Number.isInteger(durationNum) || durationNum < 1 || durationNum > 600) {
-      setEditDialogError("Duration must be a whole number between 1 and 600 minutes.");
-      $("editMovieDuration").focus();
-      return;
-    }
-
-    const optStr = (val) => {
-      const trimmed = val.trim();
-      return trimmed === "" ? null : trimmed;
-    };
-
-    const payload = {
-      title,
-      duration_minutes: durationNum,
-      rating: optStr($("editMovieRating").value),
-      language: optStr($("editMovieLanguage").value),
-      genre: optStr($("editMovieGenre").value),
-      status: $("editMovieStatus").value,
-      selection_week: optStr($("editMovieSelectionWeek").value),
-      release_date: optStr($("editMovieReleaseDate").value),
-      poster_url: optStr($("editMoviePosterUrl").value),
-      trailer_url: optStr($("editMovieTrailerUrl").value),
-      synopsis: optStr($("editMovieSynopsis").value),
-    };
-
-    isSavingMovie = true;
-    saveEditBtn.disabled = true;
-    saveEditBtn.textContent = "Saving...";
-    setEditDialogError("");
-
-    try {
-      await apiFetch(`/api/v1/admin/movies/${editingMovieId}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
-      });
-      isSavingMovie = false;
-      saveEditBtn.disabled = false;
-      saveEditBtn.textContent = "Save Changes";
-      closeEditMovieDialog();
-      showToast("Movie updated successfully");
-      await loadMovies();
-    } catch (err) {
-      isSavingMovie = false;
-      saveEditBtn.disabled = false;
-      saveEditBtn.textContent = "Save Changes";
-      setEditDialogError(err.message || "Failed to update movie.");
-    }
-  });
 
   verifySessionAndLoad();
 });

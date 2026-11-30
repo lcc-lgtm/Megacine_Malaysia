@@ -238,9 +238,9 @@ class AIService:
             "You are a cinema catalog assistant for Malaysia (FINAS ratings: U, P12, 13, 16, 18). "
             "Always respond strictly in English. Given a movie title and optional notes, generate accurate catalog metadata. "
             "Return STRICT JSON:\n"
-            '{"reply": "short English confirmation message", "config": {"synopsis": "2-sentence engaging English plot", '
+            '{"reply": "short English confirmation message", "config": {"title": "Movie Title", "synopsis": "2-sentence engaging English plot", '
             '"genre": "Sci-Fi|Action|Drama|Comedy|Horror|Animation|Thriller", "rating": "P12", '
-            '"language": "English", "duration_minutes": 120}}'
+            '"language": "English", "duration_minutes": 120, "poster_url": "", "trailer_url": "", "director": "", "cast_list": "", "studio": "", "release_date": "2026-01-01"}}'
         )
         user_payload = json.dumps({"title": title, "notes": notes}, ensure_ascii=False)
         res, used_model = await self._call_gemini_json(

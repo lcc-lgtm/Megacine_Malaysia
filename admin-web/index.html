@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body class="admin-body">
   <!-- Collapsible Obsidian Sidebar -->
@@ -154,54 +154,46 @@
           <div class="card">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">CATALOG // STUDIO</span>
-                <h3>Create New Movie</h3>
-                <p class="section-desc">Add movies to the catalog or use CineAI auto-fill to populate metadata.</p>
+                <span class="eyebrow-tag">CATALOG // RELEASES</span>
+                <h3>Movie Catalog &amp; Studio</h3>
+                <p class="section-desc">Manage film catalog, filter active releases, or launch CineAI studio drawer.</p>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;">
+                <button type="button" id="openAddMovieDrawerBtn" class="btn btn-primary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Movie
+                </button>
               </div>
             </div>
-            <form id="createMovieForm" class="form-grid" novalidate>
-              <div class="field"><label>Title *</label><input name="title" required maxlength="200" placeholder="Movie title" /></div>
-              <div class="field"><label>Duration (mins) *</label><input name="duration_minutes" type="number" min="1" max="600" value="120" required /></div>
-              <div class="field"><label>Rating</label><input name="rating" placeholder="P12 / 16 / U" maxlength="15" /></div>
-              <div class="field"><label>Language</label><input name="language" value="English" maxlength="50" /></div>
-              <div class="field"><label>Genre</label><input name="genre" placeholder="Sci-Fi / Action / Drama" maxlength="50" /></div>
-              <div class="field"><label>Poster URL</label><input name="poster_url" placeholder="https://..." maxlength="500" /></div>
-              <div class="field"><label>YouTube Trailer URL</label><input name="trailer_url" placeholder="https://youtu.be/..." maxlength="500" /></div>
-              <div class="field"><label>Selection Week</label><input name="selection_week" placeholder="2026-W48" maxlength="20" /></div>
-              <div class="field"><label>Release Date</label><input name="release_date" type="date" /></div>
-              <div class="field">
-                <label>Status</label>
-                <select name="status">
+
+            <div class="catalog-toolbar">
+              <div class="catalog-search-filters">
+                <input id="movieSearchInput" type="text" placeholder="Search by title, director, or cast..." />
+                <select id="movieStatusFilter">
+                  <option value="">All Statuses</option>
                   <option value="NOW_SHOWING">NOW_SHOWING</option>
                   <option value="COMING_SOON">COMING_SOON</option>
                   <option value="ARCHIVED">ARCHIVED</option>
                 </select>
-              </div>
-              <div class="field span-full"><label>Synopsis</label><textarea name="synopsis" rows="2" placeholder="Short plot summary..."></textarea></div>
-              <div class="form-footer span-full">
-                <button type="submit" class="btn btn-primary">+ Add Movie</button>
-                <div class="ai-group">
-                  <button type="button" id="aiAutofillBtn" class="btn btn-ai">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-                    CineAI Auto-Fill
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-          <div class="card">
-            <div class="card-header-flex">
-              <div>
-                <span class="eyebrow-tag">INVENTORY // RELEASES</span>
-                <h3>Movie Catalog</h3>
+                <select id="movieLangFilter">
+                  <option value="">All Languages</option>
+                  <option value="English">English</option>
+                  <option value="Malay">Malay</option>
+                  <option value="Mandarin">Mandarin</option>
+                  <option value="Tamil">Tamil</option>
+                  <option value="Korean">Korean</option>
+                  <option value="Japanese">Japanese</option>
+                </select>
               </div>
               <span class="badge badge-gray" id="movieCountBadge">0 movies</span>
             </div>
+
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Title</th>
+                    <th>Poster &amp; Title</th>
+                    <th>Director / Cast</th>
                     <th>Duration</th>
                     <th>Language</th>
                     <th>Rating</th>
@@ -210,7 +202,7 @@
                   </tr>
                 </thead>
                 <tbody id="moviesTableBody">
-                  <tr><td colspan="6" class="table-loading">Loading movies catalog...</td></tr>
+                  <tr><td colspan="7" class="table-loading">Loading movies catalog...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -219,29 +211,62 @@
 
         <!-- TAB 2: AUDITORIUMS -->
         <div id="auditoriumsTab" class="tab-panel hidden" role="tabpanel">
-          <div class="card">
+          <div class="card" style="margin-bottom: 24px;">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">VENUES // AUDITORIUMS</span>
-                <h3>Create Auditorium &amp; Batch-Generate Seats</h3>
-                <p class="section-desc">Configure screening halls and automatically generate seat grids with VIP row mapping.</p>
+                <span class="eyebrow-tag">VENUES // AUDITORIUMS &amp; LIVE SEATS</span>
+                <h3 id="hallFormHeading">Create Auditorium &amp; Batch-Generate Seats</h3>
+                <p class="section-desc">Configure screening hall parameters on the left and preview the live straight seat grid instantly on the right.</p>
+              </div>
+              <div id="cancelHallEditWrap" class="hidden">
+                <button type="button" id="cancelHallEditBtn" class="btn btn-secondary btn-sm">Cancel Edit</button>
               </div>
             </div>
-            <form id="createAuditoriumForm" class="form-grid" novalidate>
-              <div class="field"><label>Cinema *</label><select name="cinema_id" id="audCinemaSelect" required></select></div>
-              <div class="field"><label>Hall Name *</label><input name="name" placeholder="Hall 2 / IMAX" required maxlength="60" /></div>
-              <div class="field"><label>Rows (1-50) *</label><input name="total_rows" type="number" min="1" max="50" value="6" required /></div>
-              <div class="field"><label>Cols (1-50) *</label><input name="total_cols" type="number" min="1" max="50" value="10" required /></div>
-              <div class="field"><label>VIP Rows (comma separated)</label><input name="vip_rows" placeholder="E,F" /></div>
-              <div class="form-actions-inline">
-                <button type="submit" class="btn btn-primary">+ Create Hall &amp; Seats</button>
+
+            <div class="hall-workbench-grid">
+              <!-- Left: Form -->
+              <form id="createAuditoriumForm" class="form-grid" style="grid-template-columns: 1fr; gap:16px;" novalidate>
+                <input type="hidden" name="hall_id" id="editHallIdVal" value="" />
+                <div class="field"><label>Cinema *</label><select name="cinema_id" id="audCinemaSelect" required></select></div>
+                <div class="field"><label>Hall Name *</label><input name="name" id="hallNameInput" placeholder="Hall 2 / IMAX / Deluxe" required maxlength="60" /></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="field"><label>Rows (1-50) *</label><input name="total_rows" id="hallRowsInput" type="number" min="1" max="50" value="8" required /></div>
+                  <div class="field"><label>Cols (1-50) *</label><input name="total_cols" id="hallColsInput" type="number" min="1" max="50" value="16" required /></div>
+                </div>
+                <div class="field"><label>VIP Rows (comma separated)</label><input name="vip_rows" id="hallVipRowsInput" placeholder="G,H" /></div>
+                <div class="form-actions-inline" style="margin-top:4px;">
+                  <button type="submit" id="hallSubmitBtn" class="btn btn-primary" style="width:100%;">+ Create Hall &amp; Batch Seats</button>
+                </div>
+              </form>
+
+              <!-- Right: Live Straight Seat Grid Preview -->
+              <div class="hall-preview-pane">
+                <div class="hall-preview-header">
+                  <div>
+                    <span class="eyebrow-tag">PREVIEW // ORTHOGONAL SEAT MATRIX</span>
+                    <h4 id="hallPreviewTitle" style="color:var(--text);font-size:0.95rem;">Live Straight Grid Preview</h4>
+                  </div>
+                  <span class="badge badge-green" id="hallPreviewStatsBadge">0 seats (0 VIP)</span>
+                </div>
+                <div class="screen-stage-wrapper" style="margin:4px 0 12px 0;">
+                  <div class="screen-bar" style="font-size:0.65rem;padding:4px;">SCREEN ARC</div>
+                </div>
+                <div id="hallMiniGrid" class="hall-mini-grid">
+                  <div style="color:var(--muted);font-size:0.8rem;padding:24px;text-align:center;">Adjust rows/cols to render preview</div>
+                </div>
+                <div style="font-size:0.75rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                  <span><i class="legend-dot seat-AVAILABLE" style="display:inline-block;width:8px;height:8px;margin-right:4px;"></i> Standard</span>
+                  <span><i class="legend-dot seat-vip" style="display:inline-block;width:8px;height:8px;margin-right:4px;"></i> VIP Row</span>
+                  <span class="tabular">Walkways &amp; 4-10-4 spacing active</span>
+                </div>
               </div>
-            </form>
+            </div>
           </div>
+
           <div class="card">
             <div class="card-header-flex">
               <div>
-                <span class="eyebrow-tag">NETWORK // HALLS</span>
+                <span class="eyebrow-tag">NETWORK // HALLS &amp; CHIPS</span>
                 <h3>Cinemas &amp; Configured Halls</h3>
               </div>
             </div>
@@ -251,7 +276,7 @@
                   <tr>
                     <th>Cinema</th>
                     <th>Location</th>
-                    <th>Auditoriums &amp; Capacity</th>
+                    <th>Auditoriums &amp; Chip Badges</th>
                   </tr>
                 </thead>
                 <tbody id="cinemasTableBody">
@@ -351,6 +376,24 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Reusable Slide-Over Drawer Component Markup -->
+  <div id="slideOverBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <div id="slideOverPanel" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="slideOverTitle">
+      <div class="drawer-header">
+        <div>
+          <span id="slideOverEyebrow" class="eyebrow-tag">PORTAL // STUDIO</span>
+          <h3 id="slideOverTitle">Manage Movie Entry</h3>
+        </div>
+        <button type="button" id="closeSlideOverBtn" class="btn btn-secondary btn-sm" aria-label="Close drawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="slideOverBody" class="drawer-body">
+        <!-- Dynamic Form Content -->
+      </div>
+    </div>
   </div>
 
   <!-- Spotlight Command Palette Dialog (<dialog id="commandPaletteDialog">) -->
@@ -467,6 +510,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=6"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
