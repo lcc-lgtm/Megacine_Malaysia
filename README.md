@@ -29,7 +29,7 @@ This repository is organized to maintain direct, verifiable traceability with **
 | **Chapter 2.1 - 2.2: Requirement Specification** | Functional/Non-Functional Requirements, Context DFD, Level 0 DFD (Processes 1.0 - 6.0), Level 1 DFD, Activity Diagram, Sequence Diagram, and UML Class Diagram | `Requirement_Specification/`, `projext-spec/`, and `docs/` (Mermaid `.mmd` definitions and rendered `.svg` specification diagrams) |
 | **Chapter 2.3: Database Design** | Entity Relationship Diagram (ERD), UNF -> 1NF -> 2NF -> 3NF Normalization Proof, and Data Dictionary | `backend/app/models/entities.py` (15 PostgreSQL 15+ tables utilizing `UUID` primary keys, `NUMERIC(10,2)` RM currency precision, and `CHECK` state constraints) |
 | **Chapter 3: Project Implementation** | Development Environment, Three-Tier Architecture, Master Layout, UI Design, Input Validation, and Core Modules | `backend/` (FastAPI REST API), `mobile-app/` (Flutter Customer Client), and `admin-web/` (Operations Portal) |
-| **Chapter 4: Project Testing and Validation** | Software Test Plan, Module-Categorized Test Cases (`TC-AUTH` through `TC-OPS`), Static Analysis, and Multi-Client UAT | `backend/tests/` (26 automated Pytest cases), `mobile-app/test/` (5 deterministic Flutter widget tests), and `scan_emojis.py` |
+| **Chapter 4: Project Testing and Validation** | Software Test Plan, Module-Categorized Test Cases (`TC-AUTH` through `TC-OPS`), Static Analysis, and Multi-Client UAT | `backend/tests/` (26 automated Pytest cases) and `mobile-app/test/` (5 deterministic Flutter widget tests) |
 
 ---
 
@@ -170,7 +170,6 @@ Megacine_Malaysia/
 │   │   ├── theme/               # PulseGate design tokens and tabular typography
 │   │   └── widgets/             # FloatingGlassDock, PerforatedCinemaPass, SpotlightBentoHero
 │   └── test/                    # Deterministic Flutter widget regression tests
-├── scan_emojis.py               # Automated repository hygiene script enforcing zero-emoji policy
 └── README.md                    # System documentation and setup guide
 ```
 
@@ -218,25 +217,16 @@ flutter build apk --release
 Run the full verification pipeline across all three tiers prior to deployment:
 
 ```bash
-# 1. Zero-emoji repository hygiene check
-python scan_emojis.py
-
-# 2. Backend compilation and 26-case Pytest suite
+# 1. Backend compilation and 26-case Pytest suite
 cd backend
 python -m py_compile app/main.py
 pytest
 
-# 3. Admin Web JavaScript syntax validation
+# 2. Admin Web JavaScript syntax validation
 node --check ../admin-web/app.js
 
-# 4. Flutter static analyzer and widget regression suite
+# 3. Flutter static analyzer and widget regression suite
 cd ../mobile-app
 flutter analyze
 flutter test
 ```
-
----
-
-## 10. Academic Declaration
-
-Submitted in fulfillment of the **AMCS2194 Mini Project** coursework requirements. All film titles, studio credits, and Malaysian venue names are utilized strictly for academic demonstration of enterprise three-tier software architecture and transactional database systems.
