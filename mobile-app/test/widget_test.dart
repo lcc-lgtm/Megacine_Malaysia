@@ -4,6 +4,8 @@ import 'package:megacine_app/theme/app_theme.dart';
 import 'package:megacine_app/widgets/floating_glass_dock.dart';
 import 'package:megacine_app/widgets/perforated_cinema_pass.dart';
 import 'package:megacine_app/screens/home_screen.dart';
+import 'package:megacine_app/screens/seat_map_screen.dart';
+import 'package:megacine_app/models/models.dart';
 
 void main() {
   group('Megacine PulseGate Test Suite', () {
@@ -52,11 +54,11 @@ void main() {
       );
 
       expect(find.text('Explore'), findsOneWidget);
-      expect(find.text('Showtimes'), findsOneWidget);
+      expect(find.text('Venues'), findsOneWidget);
       expect(find.text('Tickets'), findsOneWidget);
       expect(find.text('CineAI'), findsOneWidget);
 
-      await tester.tap(find.text('Showtimes'));
+      await tester.tap(find.text('Venues'));
       await tester.pumpAndSettle();
       expect(selectedIndex, 1);
 
@@ -65,18 +67,19 @@ void main() {
         MaterialApp(
           theme: AppTheme.darkTheme,
           home: Scaffold(
-            appBar: AppBar(
-              title: FloatingGlassDock(
-                currentIndex: 2,
-                onTap: (idx) => selectedIndex = idx,
-                hasUnreadTickets: false,
-              ),
+            bottomNavigationBar: FloatingGlassDock(
+              currentIndex: 2,
+              onTap: (idx) => selectedIndex = idx,
+              hasUnreadTickets: false,
             ),
           ),
         ),
       );
 
-      expect(find.text('My Tickets'), findsOneWidget);
+      final dockRectWide = tester.getRect(find.byType(FloatingGlassDock));
+      expect(dockRectWide.bottom, 800.0);
+
+      expect(find.text('Tickets'), findsOneWidget);
       await tester.tap(find.text('Explore'));
       await tester.pumpAndSettle();
       expect(selectedIndex, 0);
@@ -152,17 +155,98 @@ void main() {
       expect(find.textContaining('Gemini AI is analyzing'), findsNothing);
       expect(find.textContaining('Engine:'), findsNothing);
 
-      // Get screen coordinates of TextField and FloatingGlassDock
-      final textFieldFinder = find.byType(TextField);
+      // Get screen coordinates of CineAI Input Bar and FloatingGlassDock
+      final inputBarFinder = find.byKey(const Key('cineai-input-bar'));
       final dockFinder = find.byType(FloatingGlassDock);
 
-      if (textFieldFinder.evaluate().isNotEmpty && dockFinder.evaluate().isNotEmpty) {
-        final inputRect = tester.getRect(textFieldFinder);
+      if (inputBarFinder.evaluate().isNotEmpty && dockFinder.evaluate().isNotEmpty) {
+        final inputRect = tester.getRect(inputBarFinder);
         final dockRect = tester.getRect(dockFinder);
 
         // Mathematical assertion: input box bottom must be <= dock top (no overlap/cutting)
-        expect(inputRect.bottom <= dockRect.top + 30, isTrue);
+        expect(inputRect.bottom, lessThanOrEqualTo(dockRect.top + 1.0));
+        expect(dockRect.bottom, 844.0);
       }
+    });
+
+    testWidgets('Test 5: SeatMapScreen Orthogonal Layout & Real Seat Tap Toggle Test', (WidgetTester tester) async {
+      final showtime = ShowtimeModel(
+        id: 'st-test-1',
+        movieId: 'm-1',
+        movieTitle: 'Test Movie',
+        cinemaId: 'c-1',
+        cinemaName: 'Megacine KLCC',
+        auditoriumId: 'a-1',
+        auditoriumName: 'Hall 1 - IMAX Laser',
+        startTime: '2026-12-10T20:00:00Z',
+        endTime: '2026-12-10T22:30:00Z',
+        basePrice: 20.0,
+        status: 'SCHEDULED',
+      );
+
+      final seatMap = SeatMapModel(
+        showtimeId: 'st-test-1',
+        auditoriumName: 'Hall 1 - IMAX Laser',
+        totalRows: 2,
+        totalCols: 6,
+        seats: [
+          ShowtimeSeatModel(
+            showtimeSeatId: 'ss-1',
+            seatId: 's-1',
+            rowLabel: 'A',
+            seatNumber: 1,
+            seatZone: 'STANDARD',
+            seatType: 'NORMAL',
+            price: 20.0,
+            status: 'AVAILABLE',
+            version: 1,
+          ),
+          ShowtimeSeatModel(
+            showtimeSeatId: 'ss-2',
+            seatId: 's-2',
+            rowLabel: 'A',
+            seatNumber: 2,
+            seatZone: 'VIP',
+            seatType: 'NORMAL',
+            price: 25.0,
+            status: 'AVAILABLE',
+            version: 1,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: SeatMapScreen(
+            showtime: showtime,
+            initialSeatMap: seatMap,
+          ),
+        ),
+      );
+
+      expect(find.text('Test Movie'), findsOneWidget);
+      expect(find.text('Megacine KLCC • Hall 1 - IMAX Laser'), findsOneWidget);
+      expect(find.text('S C R E E N'), findsOneWidget);
+      expect(find.text('1'), findsWidgets);
+      expect(find.text('2'), findsWidgets);
+
+      // Tap available seat A1 (ss-1) via UI widget tap
+      final seat1Finder = find.text('1').first;
+      await tester.tap(seat1Finder);
+      await tester.pump();
+
+      // Assert bottom bar reflects selection and price
+      expect(find.text('1 / 6 seats selected'), findsOneWidget);
+      expect(find.text('MYR 20.00'), findsOneWidget);
+
+      // Tap same seat A1 again to unselect
+      await tester.tap(seat1Finder);
+      await tester.pump();
+
+      expect(find.text('0 / 6 seats selected'), findsOneWidget);
+      expect(find.text('MYR 0.00'), findsOneWidget);
     });
   });
 }
+

@@ -67,6 +67,29 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     );
   }
 
+  Widget _creditRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: AppTheme.amber),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 76,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.inkPrimary),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = widget.movie;
@@ -158,6 +181,24 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                 ),
               ),
             ],
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('CREDITS & PRODUCTION', style: AppTheme.eyebrow()),
+                    const SizedBox(height: 10),
+                    _creditRow(Icons.movie_filter_outlined, 'Director', m.director ?? 'Syafiq Yusof / Team'),
+                    const SizedBox(height: 6),
+                    _creditRow(Icons.people_outline, 'Cast', m.castList ?? 'Zul Ariffin, Syafiq Kyle, Dato\' Adi Putra'),
+                    const SizedBox(height: 6),
+                    _creditRow(Icons.business_outlined, 'Studio', m.studio ?? 'Skop Productions · Astro Shaw'),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 20),
             Card(
               child: Padding(

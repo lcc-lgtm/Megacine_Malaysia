@@ -32,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   RecommendationsModel? _recs;
   List<CinemaModel> _cinemas = [];
   List<OrderModel> _myOrders = [];
+  Map<String, Set<String>> _cinemaMovieIds = {};
 
   late AnimationController _pulseCtrl;
 
@@ -54,18 +55,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() { _loading = true; });
     try {
       await ApiClient.instance.initPrefs();
+      final moviesFuture = ApiClient.instance.getMovies();
+      final recsFuture = ApiClient.instance.getRecommendations();
+      final cinemasFuture = ApiClient.instance.getCinemas();
+      final ordersFuture = ApiClient.instance.getMyOrders().catchError((_) => <OrderModel>[]);
+      final showtimesFuture = ApiClient.instance.getShowtimes().catchError((_) => <ShowtimeModel>[]);
+
       final results = await Future.wait([
-        ApiClient.instance.getMovies(),
-        ApiClient.instance.getRecommendations(),
-        ApiClient.instance.getCinemas(),
-        ApiClient.instance.getMyOrders().catchError((_) => <OrderModel>[]),
+        moviesFuture,
+        recsFuture,
+        cinemasFuture,
+        ordersFuture,
+        showtimesFuture,
       ]);
+      final showtimes = results[4] as List<ShowtimeModel>;
+      final map = <String, Set<String>>{};
+      for (final st in showtimes) {
+        map.putIfAbsent(st.cinemaId, () => <String>{}).add(st.movieId);
+      }
       if (mounted) {
         setState(() {
           _allMovies = results[0] as List<MovieModel>;
           _recs = results[1] as RecommendationsModel;
           _cinemas = results[2] as List<CinemaModel>;
           _myOrders = results[3] as List<OrderModel>;
+          _cinemaMovieIds = map;
         });
       }
     } catch (e) {
@@ -80,7 +94,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _pickLocation() async {
-    final cities = <String>{'All Locations', ..._cinemas.map((c) => c.city).where((c) => c.isNotEmpty)}.toList();
+    final options = <String>{
+      'All Locations',
+      ..._cinemas.map((c) => c.name).where((n) => n.isNotEmpty),
+      ..._cinemas.map((c) => c.city).where((c) => c.isNotEmpty),
+    }.toList();
     final chosen = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppTheme.surface,
@@ -99,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 style: AppTheme.eyebrow(color: AppTheme.emerald),
               ),
             ),
-            ...cities.map((city) {
+            ...options.map((city) {
               final isSelected = city == ApiClient.instance.selectedLocation;
               return ListTile(
                 leading: Icon(
@@ -311,43 +329,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Container(height: 1, color: AppTheme.border),
         ),
       ),
-      body: Stack(
+      body: IndexedStack(
+        index: _tabIndex,
         children: [
-          // Sub-views based on Tab Index
-          IndexedStack(
-            index: _tabIndex,
-            children: [
-              _buildExploreTab(),
-              const ParticipatingTheatersScreen(),
-              const MyTicketsScreen(),
-              AiAssistantScreen(allMovies: _allMovies, bookmarkedIds: _recs?.bookmarkedMovieIds ?? {}),
-            ],
-          ),
-          // Floating Glass Dock at bottom (auto-hide when soft keyboard is open)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: IgnorePointer(
-              ignoring: keyboardOpen,
-              child: AnimatedSlide(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                offset: keyboardOpen ? const Offset(0, 1.2) : Offset.zero,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: keyboardOpen ? 0.0 : 1.0,
-                  child: FloatingGlassDock(
-                    currentIndex: _tabIndex,
-                    onTap: (idx) => setState(() { _tabIndex = idx; }),
-                    hasUnreadTickets: hasUnreadTickets,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          _buildExploreTab(),
+          const ParticipatingTheatersScreen(),
+          const MyTicketsScreen(),
+          AiAssistantScreen(allMovies: _allMovies, bookmarkedIds: _recs?.bookmarkedMovieIds ?? {}),
         ],
       ),
+      bottomNavigationBar: keyboardOpen
+          ? null
+          : FloatingGlassDock(
+              currentIndex: _tabIndex,
+              onTap: (idx) => setState(() { _tabIndex = idx; }),
+              hasUnreadTickets: hasUnreadTickets,
+            ),
     );
   }
 
@@ -358,9 +355,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final bmIds = _recs?.bookmarkedMovieIds ?? {};
     final q = _searchQuery.toLowerCase();
 
-    final genres = <String>{'All', ..._allMovies.map((m) => m.genre ?? '').where((g) => g.isNotEmpty)}.toList();
+    final loc = ApiClient.instance.selectedLocation;
+    Set<String>? allowedMovieIds;
+    if (loc != 'All Locations' && _cinemaMovieIds.isNotEmpty) {
+      final matchingCinemaIds = _cinemas
+          .where((c) => c.name == loc || c.city == loc)
+          .map((c) => c.id)
+          .toSet();
+      if (matchingCinemaIds.isNotEmpty) {
+        allowedMovieIds = <String>{};
+        for (final cid in matchingCinemaIds) {
+          allowedMovieIds.addAll(_cinemaMovieIds[cid] ?? const <String>{});
+        }
+      }
+    }
 
-    final filtered = _allMovies.where((m) {
+    final locationMovies = allowedMovieIds == null
+        ? _allMovies
+        : _allMovies.where((m) => allowedMovieIds!.contains(m.id)).toList();
+
+    final genres = <String>{'All', ...locationMovies.map((m) => m.genre ?? '').where((g) => g.isNotEmpty)}.toList();
+
+    final filtered = locationMovies.where((m) {
       if (_bookmarkedOnly && !bmIds.contains(m.id)) return false;
       if (_selectedGenre != 'All' && m.genre != _selectedGenre) return false;
       if (_selectedLang != 'All' && m.language != _selectedLang) return false;
@@ -368,13 +384,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       return m.title.toLowerCase().contains(q) || (m.genre ?? '').toLowerCase().contains(q);
     }).toList();
 
-    final spotlightMovie = _allMovies.isNotEmpty ? _allMovies.first : null;
+    final spotlightMovie = locationMovies.isNotEmpty ? locationMovies.first : null;
 
     return RefreshIndicator(
       color: AppTheme.emerald,
       onRefresh: _loadHomeData,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           // Search Bar & Bookmark Filter Toggle
           Row(

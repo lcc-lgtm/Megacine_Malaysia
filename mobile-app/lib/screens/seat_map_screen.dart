@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
@@ -7,7 +6,13 @@ import 'checkout_screen.dart';
 
 class SeatMapScreen extends StatefulWidget {
   final ShowtimeModel showtime;
-  const SeatMapScreen({super.key, required this.showtime});
+  final SeatMapModel? initialSeatMap;
+
+  const SeatMapScreen({
+    super.key,
+    required this.showtime,
+    this.initialSeatMap,
+  });
 
   @override
   State<SeatMapScreen> createState() => _SeatMapScreenState();
@@ -22,7 +27,12 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSeats();
+    if (widget.initialSeatMap != null) {
+      _seatMap = widget.initialSeatMap;
+      _loading = false;
+    } else {
+      _loadSeats();
+    }
   }
 
   Future<void> _loadSeats() async {
@@ -51,6 +61,24 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     return _seatMap!.seats
         .where((s) => _selectedIds.contains(s.showtimeSeatId))
         .fold(0.0, (sum, s) => sum + s.price);
+  }
+
+  void _toggleSeat(ShowtimeSeatModel seat) {
+    setState(() {
+      final id = seat.showtimeSeatId;
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else if (_selectedIds.length >= 6) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Maximum 6 seats per order limit reached.'),
+            backgroundColor: AppTheme.obsidianInk,
+          ),
+        );
+      } else {
+        _selectedIds.add(id);
+      }
+    });
   }
 
   Future<void> _lockSeatsAndCheckout() async {
@@ -261,38 +289,15 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
           ? const Center(child: CircularProgressIndicator(color: AppTheme.emerald))
           : Column(
               children: [
+                _buildScreenIndicator(),
                 Expanded(
-                  child: InteractiveViewer(
-                    boundaryMargin: const EdgeInsets.all(40),
-                    minScale: 0.5,
-                    maxScale: 3.5,
-                    child: Center(
-                      child: SizedBox(
-                        width: 1120,
-                        height: 720,
-                        child: CustomPaint(
-                          painter: PolarSeatMapPainter(
-                            seatMap: _seatMap!,
-                            selectedIds: _selectedIds,
-                            onSeatTap: (seat) {
-                              setState(() {
-                                final id = seat.showtimeSeatId;
-                                if (_selectedIds.contains(id)) {
-                                  _selectedIds.remove(id);
-                                } else if (_selectedIds.length >= 6) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Maximum 6 seats per order limit reached.'),
-                                      backgroundColor: AppTheme.obsidianInk,
-                                    ),
-                                  );
-                                } else {
-                                  _selectedIds.add(id);
-                                }
-                              });
-                            },
-                          ),
-                        ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        child: _buildOrthogonalSeatGrid(),
                       ),
                     ),
                   ),
@@ -301,6 +306,260 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                 _buildBottomBar(),
               ],
             ),
+    );
+  }
+
+  Widget _buildScreenIndicator() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      color: AppTheme.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 280,
+            height: 6,
+            decoration: BoxDecoration(
+              color: AppTheme.emerald,
+              borderRadius: BorderRadius.circular(3),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.emerald.withOpacity(0.4),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'S C R E E N',
+            style: TextStyle(
+              color: AppTheme.inkMuted,
+              fontSize: 11,
+              letterSpacing: 4,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrthogonalSeatGrid() {
+    // Group seats by row
+    final byRow = <String, List<ShowtimeSeatModel>>{};
+    for (final s in _seatMap!.seats) {
+      byRow.putIfAbsent(s.rowLabel, () => []).add(s);
+    }
+
+    final rowKeys = byRow.keys.toList()..sort();
+    final hallName = widget.showtime.auditoriumName.toUpperCase();
+
+    // Determine layout style based on hall name
+    // Style B: Cross double aisle for Duplex / Indulge
+    // Style A: Two aisles 3-section (default 12+ cols)
+    // Style C: Continental single block (Infinity)
+    // Style D: Compact 8 cols (Beanie)
+    bool isCrossAisle = hallName.contains('DUPLEX') || hallName.contains('INDULGE');
+    bool isContinental = hallName.contains('INFINITY') || hallName.contains('CONTINENTAL') || hallName.contains('BOUTIQUE');
+
+    List<Widget> rowWidgets = [];
+
+    for (int rIdx = 0; rIdx < rowKeys.length; rIdx++) {
+      final rKey = rowKeys[rIdx];
+      final seatsInRow = byRow[rKey]!
+        ..sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
+
+      // Check if we need a horizontal walkway between Row C and Row D (index 2 and 3)
+      bool insertHorizontalWalkway = isCrossAisle && rIdx == 3;
+
+      if (insertHorizontalWalkway) {
+        rowWidgets.add(
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 10),
+            height: 20,
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(width: 60, height: 1, color: AppTheme.borderSubtle),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'MAIN WALKWAY / AISLE',
+                    style: TextStyle(color: AppTheme.inkMuted, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Container(width: 60, height: 1, color: AppTheme.borderSubtle),
+              ],
+            ),
+          ),
+        );
+      }
+
+      rowWidgets.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Left Row Label
+              SizedBox(
+                width: 28,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    rKey,
+                    style: const TextStyle(color: AppTheme.inkMuted, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Seats and Vertical Aisles
+              ..._buildRowSeats(seatsInRow, isCrossAisle, isContinental),
+              const SizedBox(width: 12),
+              // Right Row Label
+              SizedBox(
+                width: 28,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    rKey,
+                    style: const TextStyle(color: AppTheme.inkMuted, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: rowWidgets,
+    );
+  }
+
+  List<Widget> _buildRowSeats(List<ShowtimeSeatModel> seatsInRow, bool isCrossAisle, bool isContinental) {
+    final n = seatsInRow.length;
+    List<Widget> children = [];
+
+    if (isContinental || n <= 8 && !isCrossAisle) {
+      // Continental style or compact 8-col: 2 groups with 1 center aisle
+      final half = (n / 2).ceil();
+      final leftSeats = seatsInRow.sublist(0, half);
+      final rightSeats = seatsInRow.sublist(half);
+
+      children.addAll(leftSeats.map(_buildSeatTile));
+      children.add(const SizedBox(width: 24)); // Vertical Aisle
+      children.addAll(rightSeats.map(_buildSeatTile));
+    } else if (isCrossAisle) {
+      // Cross aisle / Duplex: 2 equal halves with central aisle
+      final half = (n / 2).ceil();
+      final leftSeats = seatsInRow.sublist(0, half);
+      final rightSeats = seatsInRow.sublist(half);
+
+      children.addAll(leftSeats.map(_buildSeatTile));
+      children.add(const SizedBox(width: 28)); // Central aisle
+      children.addAll(rightSeats.map(_buildSeatTile));
+    } else {
+      // Standard Style A: 3 sections (3 left, center, 3 right)
+      final leftCount = n >= 12 ? 3 : (n > 6 ? 2 : 1);
+      final rightCount = n >= 12 ? 3 : (n > 6 ? 2 : 1);
+      final centerCount = n - leftCount - rightCount;
+
+      final leftSeats = seatsInRow.sublist(0, leftCount);
+      final centerSeats = seatsInRow.sublist(leftCount, leftCount + centerCount);
+      final rightSeats = seatsInRow.sublist(leftCount + centerCount);
+
+      children.addAll(leftSeats.map(_buildSeatTile));
+      children.add(const SizedBox(width: 22));
+      children.addAll(centerSeats.map(_buildSeatTile));
+      children.add(const SizedBox(width: 22));
+      children.addAll(rightSeats.map(_buildSeatTile));
+    }
+
+    return children;
+  }
+
+  Widget _buildSeatTile(ShowtimeSeatModel seat) {
+    final isSelected = _selectedIds.contains(seat.showtimeSeatId);
+    final isAvailable = seat.status.trim().toUpperCase() == 'AVAILABLE' && !_submitting;
+    final isVip = seat.seatZone.trim().toUpperCase() == 'VIP';
+
+    Color seatBg = const Color(0xFF0F172A);
+    Color seatBorder = const Color(0xFF334155);
+    Color textCol = const Color(0xFF94A3B8);
+
+    if (isSelected) {
+      seatBg = AppTheme.emerald;
+      seatBorder = AppTheme.emeraldHover;
+      textCol = AppTheme.obsidianInk;
+    } else if (isAvailable) {
+      seatBg = const Color(0xFF131E35);
+      seatBorder = isVip ? AppTheme.emerald : const Color(0xFF475569);
+      textCol = isVip ? AppTheme.emerald : const Color(0xFFCBD5E1);
+    } else if (seat.status.trim().toUpperCase() == 'HELD') {
+      seatBg = AppTheme.amberTint;
+      seatBorder = AppTheme.amber;
+      textCol = AppTheme.amber;
+    } else if (seat.status.trim().toUpperCase() == 'SOLD') {
+      seatBg = const Color(0xFF0D1424);
+      seatBorder = const Color(0xFF1E293B);
+      textCol = const Color(0xFF334155);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: MouseRegion(
+        cursor: isAvailable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: isAvailable ? () => _toggleSeat(seat) : null,
+          child: Container(
+            width: 36,
+            height: 34,
+            decoration: BoxDecoration(
+              color: seatBg,
+              border: Border.all(color: seatBorder, width: (isVip && isAvailable && !isSelected) ? 1.5 : 1.0),
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: isSelected
+                  ? [BoxShadow(color: AppTheme.emerald.withOpacity(0.3), blurRadius: 6, spreadRadius: 1)]
+                  : null,
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Seat Backrest indicator at bottom
+                Positioned(
+                  bottom: 2,
+                  left: 4,
+                  right: 4,
+                  child: Container(
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: seatBorder.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(1.5),
+                    ),
+                  ),
+                ),
+                Text(
+                  '${seat.seatNumber}',
+                  style: AppTheme.monoTabular(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: textCol,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -383,169 +642,6 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   }
 }
 
-class PolarSeatMapPainter extends CustomPainter {
-  final SeatMapModel seatMap;
-  final Set<String> selectedIds;
-  final ValueChanged<ShowtimeSeatModel> onSeatTap;
-
-  PolarSeatMapPainter({
-    required this.seatMap,
-    required this.selectedIds,
-    required this.onSeatTap,
-  });
-
-  @override
-  bool shouldRepaint(covariant PolarSeatMapPainter oldDelegate) {
-    return oldDelegate.seatMap != seatMap || oldDelegate.selectedIds != selectedIds;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    const cy = -160.0;
-
-    // Draw Screen Arc
-    final screenPaint = Paint()
-      ..color = const Color(0xFF34D399)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.0
-      ..strokeCap = StrokeCap.round;
-
-    final screenRect = Rect.fromCircle(center: Offset(cx, cy), radius: 330);
-    canvas.drawArc(screenRect, math.pi * 0.73, math.pi * 0.54, false, screenPaint);
-
-    // Screen text
-    final textPainter = TextPainter(
-      text: const TextSpan(
-        text: 'S C R E E N',
-        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, letterSpacing: 3, fontWeight: FontWeight.w700),
-      ),
-      textDirection: TextDirection.ltr,
-    );
-    textPainter.layout();
-    textPainter.paint(canvas, Offset(cx - textPainter.width / 2, cy + 345));
-
-    // Group seats by row
-    final byRow = <String, List<ShowtimeSeatModel>>{};
-    for (final s in seatMap.seats) {
-      byRow.putIfAbsent(s.rowLabel, () => []).add(s);
-    }
-
-    final rowKeys = byRow.keys.toList()..sort();
-    for (int rIdx = 0; rIdx < rowKeys.length; rIdx++) {
-      final rKey = rowKeys[rIdx];
-      final seatsInRow = byRow[rKey]!
-        ..sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
-      final rVal = 445.0 + rIdx * 48.0;
-
-      final n = seatsInRow.length;
-      final leftCount = (n * 4 / 18).round().clamp(2, 6);
-      final rightCount = (n * 4 / 18).round().clamp(2, 6);
-      final centerCount = n - leftCount - rightCount;
-
-      for (int sIdx = 0; sIdx < n; sIdx++) {
-        final seat = seatsInRow[sIdx];
-        double thetaDeg = 0.0;
-
-        if (sIdx < leftCount) {
-          // Left wing: -33 to -23.1
-          final t = leftCount > 1 ? sIdx / (leftCount - 1) : 0.0;
-          thetaDeg = -33.0 + t * 9.9;
-        } else if (sIdx < leftCount + centerCount) {
-          // Center: -17.5 to +17.5
-          final cIdx = sIdx - leftCount;
-          final t = centerCount > 1 ? cIdx / (centerCount - 1) : 0.5;
-          thetaDeg = -17.5 + t * 35.0;
-        } else {
-          // Right wing: +23.1 to +33
-          final rIdxIn = sIdx - leftCount - centerCount;
-          final t = rightCount > 1 ? rIdxIn / (rightCount - 1) : 0.0;
-          thetaDeg = 23.1 + t * 9.9;
-        }
-
-        final rad = thetaDeg * math.pi / 180.0;
-        final x = cx + rVal * math.sin(rad);
-        final y = cy + rVal * math.cos(rad);
-
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate(-rad);
-
-        final isSelected = selectedIds.contains(seat.showtimeSeatId);
-        final isAvail = seat.status == 'AVAILABLE';
-        final isVip = seat.seatZone == 'VIP';
-
-        Color seatBg = const Color(0xFF0F172A);
-        Color seatBorder = const Color(0xFF334155);
-        Color textCol = const Color(0xFF94A3B8);
-
-        if (isSelected) {
-          seatBg = const Color(0xFF34D399);
-          seatBorder = const Color(0xFF6EE7B7);
-          textCol = const Color(0xFF020617);
-        } else if (isAvail) {
-          seatBg = const Color(0xFF131E35);
-          seatBorder = isVip ? const Color(0xFF34D399) : const Color(0xFF475569);
-          textCol = isVip ? const Color(0xFF34D399) : const Color(0xFFCBD5E1);
-        } else if (seat.status == 'HELD') {
-          seatBg = const Color(0x33F59E0B);
-          seatBorder = const Color(0xFFF59E0B);
-          textCol = const Color(0xFFF59E0B);
-        } else if (seat.status == 'SOLD') {
-          seatBg = const Color(0xFF0D1424);
-          seatBorder = const Color(0xFF1E293B);
-          textCol = const Color(0xFF334155);
-        }
-
-        final rect = Rect.fromCenter(center: Offset.zero, width: 26, height: 24);
-        final rRect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
-
-        final paintBg = Paint()
-          ..color = seatBg
-          ..style = PaintingStyle.fill;
-        final paintBorder = Paint()
-          ..color = seatBorder
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (isVip && isAvail && !isSelected) ? 1.5 : 1.0;
-
-        canvas.drawRRect(rRect, paintBg);
-        canvas.drawRRect(rRect, paintBorder);
-
-        // Seat Number Text
-        final numPainter = TextPainter(
-          text: TextSpan(
-            text: '${seat.seatNumber}',
-            style: TextStyle(color: textCol, fontSize: 10, fontWeight: FontWeight.w700),
-          ),
-          textDirection: TextDirection.ltr,
-        );
-        numPainter.layout();
-        numPainter.paint(canvas, Offset(-numPainter.width / 2, -numPainter.height / 2));
-
-        canvas.restore();
-      }
-
-      // Row labels at outer ends
-      for (final sign in [-1.0, 1.0]) {
-        final edgeDeg = sign * 36.5;
-        final edgeRad = edgeDeg * math.pi / 180.0;
-        final ex = cx + rVal * math.sin(edgeRad);
-        final ey = cy + rVal * math.cos(edgeRad);
-
-        final rowPainter = TextPainter(
-          text: TextSpan(
-            text: rKey,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontWeight: FontWeight.w700),
-          ),
-          textDirection: TextDirection.ltr,
-        );
-        rowPainter.layout();
-        rowPainter.paint(canvas, Offset(ex - rowPainter.width / 2, ey - rowPainter.height / 2));
-      }
-    }
-  }
-}
-
 class _LegendItem extends StatelessWidget {
   final Color color;
   final Color border;
@@ -555,21 +651,28 @@ class _LegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            border: Border.all(color: border, width: 1),
-            borderRadius: BorderRadius.circular(3),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.canvas,
+        border: Border.all(color: border, width: 1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-        ),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(color: AppTheme.inkMuted, fontSize: 11)),
-      ],
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(color: AppTheme.inkSecondary, fontSize: 11, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }

@@ -184,9 +184,13 @@ class ApiClient {
     }
   }
 
-  Future<List<ShowtimeModel>> getShowtimes(String movieId) async {
+  Future<List<ShowtimeModel>> getShowtimes([String? movieId, String? cinemaId]) async {
+    final query = <String>[];
+    if (movieId != null) query.add('movie_id=$movieId');
+    if (cinemaId != null) query.add('cinema_id=$cinemaId');
+    final qStr = query.isNotEmpty ? '?${query.join('&')}' : '';
     final res = await http.get(
-      Uri.parse('$apiBaseUrl/api/v1/showtimes?movie_id=$movieId'),
+      Uri.parse('$apiBaseUrl/api/v1/showtimes$qStr'),
       headers: _headers(),
     );
     final data = _decode(res);

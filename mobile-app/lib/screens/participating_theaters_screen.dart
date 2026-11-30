@@ -2,6 +2,7 @@
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import 'cinema_movies_screen.dart';
 
 class ParticipatingTheatersScreen extends StatelessWidget {
   final bool embeddedInShell;
@@ -60,17 +61,22 @@ class ParticipatingTheatersScreen extends StatelessWidget {
             final hallsCount = c.auditoriums.length;
             final isCurrentLocation = c.city == ApiClient.instance.selectedLocation;
 
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                border: Border.all(
-                  color: isCurrentLocation ? AppTheme.emerald : AppTheme.border,
-                  width: isCurrentLocation ? 1.5 : 1.0,
-                ),
+            return InkWell(
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => CinemaMoviesScreen(cinema: c)),
               ),
-              child: Row(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  border: Border.all(
+                    color: isCurrentLocation ? AppTheme.emerald : AppTheme.border,
+                    width: isCurrentLocation ? 1.5 : 1.0,
+                  ),
+                ),
+                child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
@@ -150,8 +156,14 @@ class ParticipatingTheatersScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 10),
+                    child: Icon(Icons.chevron_right, color: AppTheme.inkMuted),
+                  ),
                 ],
               ),
+            ),
             );
           },
         );

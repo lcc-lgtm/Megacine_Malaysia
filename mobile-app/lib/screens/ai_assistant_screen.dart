@@ -200,9 +200,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     ];
 
     final media = MediaQuery.of(context);
-    final isWide = media.size.width >= 768;
     final keyboardOpen = media.viewInsets.bottom > 0;
-    final dockClearance = (!isWide && !keyboardOpen) ? (media.padding.bottom + 92.0) : 0.0;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -416,24 +414,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               },
             ),
           ),
-          // Input Bar with Glass backdrop & Dock/Keyboard clearance
-          AnimatedPadding(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(bottom: dockClearance),
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: const ColorFilter.mode(Colors.transparent, BlendMode.srcOver),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.glassSurface,
-                    border: const Border(top: BorderSide(color: AppTheme.border)),
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    bottom: !keyboardOpen,
-                    child: Row(
+          // Input Bar (physically seated above bottomNavigationBar, no extra dockClearance needed)
+          Container(
+            key: const Key('cineai-input-bar'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: const BoxDecoration(
+              color: AppTheme.glassSurface,
+              border: Border(top: BorderSide(color: AppTheme.border)),
+            ),
+            child: SafeArea(
+              top: false,
+              bottom: !keyboardOpen,
+              child: Row(
                       children: [
                         Expanded(
                           child: Container(
@@ -474,9 +466,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
         ],
       ),
     );

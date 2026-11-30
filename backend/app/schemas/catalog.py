@@ -15,6 +15,9 @@ class MovieCreateDTO(BaseModel):
     poster_url: str | None = Field(default=None, max_length=500)
     genre: str | None = Field(default=None, max_length=50)
     trailer_url: str | None = Field(default=None, max_length=500)
+    director: str | None = Field(default=None, max_length=180)
+    cast_list: str | None = None
+    studio: str | None = Field(default=None, max_length=180)
     selection_week: str | None = Field(default=None, max_length=20)
     release_date: date | None = None
     status: Literal["COMING_SOON", "NOW_SHOWING", "ARCHIVED"] = "COMING_SOON"
@@ -29,6 +32,9 @@ class MovieUpdateDTO(BaseModel):
     poster_url: str | None = Field(default=None, max_length=500)
     genre: str | None = Field(default=None, max_length=50)
     trailer_url: str | None = Field(default=None, max_length=500)
+    director: str | None = Field(default=None, max_length=180)
+    cast_list: str | None = None
+    studio: str | None = Field(default=None, max_length=180)
     selection_week: str | None = Field(default=None, max_length=20)
     release_date: date | None = None
     status: Literal["COMING_SOON", "NOW_SHOWING", "ARCHIVED"] | None = None
@@ -46,6 +52,9 @@ class MovieDTO(BaseModel):
     poster_url: str | None = None
     genre: str | None = None
     trailer_url: str | None = None
+    director: str | None = None
+    cast_list: str | None = None
+    studio: str | None = None
     selection_week: str | None = None
     release_date: date | None = None
     status: str

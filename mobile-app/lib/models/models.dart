@@ -67,7 +67,7 @@ class CinemaModel {
 
 class MovieModel {
   final String id, title, language, status;
-  final String? synopsis, rating, posterUrl, genre, trailerUrl, selectionWeek, releaseDate;
+  final String? synopsis, rating, posterUrl, genre, trailerUrl, director, castList, studio, selectionWeek, releaseDate;
   final int durationMinutes;
 
   MovieModel({
@@ -81,6 +81,9 @@ class MovieModel {
     this.posterUrl,
     this.genre,
     this.trailerUrl,
+    this.director,
+    this.castList,
+    this.studio,
     this.selectionWeek,
     this.releaseDate,
   });
@@ -95,6 +98,9 @@ class MovieModel {
         posterUrl: j['poster_url'],
         genre: j['genre'],
         trailerUrl: j['trailer_url'],
+        director: j['director'],
+        castList: j['cast_list'],
+        studio: j['studio'],
         selectionWeek: j['selection_week'],
         releaseDate: j['release_date'],
         status: j['status'] ?? 'NOW_SHOWING',
