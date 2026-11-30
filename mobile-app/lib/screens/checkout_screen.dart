@@ -7,6 +7,7 @@ import 'order_detail_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final OrderModel order;
+
   const CheckoutScreen({super.key, required this.order});
 
   @override
@@ -18,6 +19,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Duration _remaining = Duration.zero;
   bool _paying = false;
   String? _lastError;
+  String _selectedMethod = 'TNG';
 
   @override
   void initState() {
@@ -41,23 +43,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  Future<void> _pay(String scenario) async {
+  Future<void> _pay() async {
     setState(() {
       _paying = true;
       _lastError = null;
     });
     try {
-      final res = await ApiClient.instance.payOrder(widget.order.id, scenario);
+      final res = await ApiClient.instance.payOrder(widget.order.id, 'SUCCEEDED');
       if (!mounted) return;
+
       if (res['http_status'] == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment succeeded! E-Tickets issued.'), backgroundColor: AppTheme.emerald),
+          const SnackBar(
+            content: Text('Payment succeeded! E-Tickets issued.'),
+            backgroundColor: AppTheme.emerald,
+          ),
         );
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => OrderDetailScreen(orderId: widget.order.id)),
         );
       } else {
-        final errMsg = res['message'] ?? 'Payment did not complete ($scenario)';
+        final errMsg = res['message'] ?? 'Payment could not be completed. Please try again.';
         setState(() => _lastError = errMsg);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(errMsg), backgroundColor: AppTheme.coral),
@@ -75,6 +81,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
+  Widget _buildPaymentOption({
+    required String code,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    final selected = _selectedMethod == code;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+        onTap: _paying ? null : () => setState(() => _selectedMethod = code),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? AppTheme.emerald.withValues(alpha: 0.10) : AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+            border: Border.all(
+              color: selected ? AppTheme.emerald : AppTheme.border,
+              width: selected ? 1.4 : 1.0,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: selected ? AppTheme.emerald : AppTheme.inkMuted),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.inkPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                size: 19,
+                color: selected ? AppTheme.emerald : AppTheme.inkMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final expired = _remaining == Duration.zero;
@@ -86,7 +150,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.surface,
         foregroundColor: AppTheme.inkPrimary,
-        title: Text('CHECKOUT // SETTLEMENT', style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary)),
+        title: Text(
+          'CHECKOUT // SETTLEMENT',
+          style: AppTheme.eyebrow(fontSize: 13, color: AppTheme.inkPrimary),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -112,7 +179,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Text(
                       expired
                           ? 'SEAT HOLD EXPIRED'
-                          : (isUnder60s ? 'FINAL SECONDS - COMPLETE PAYMENT NOW' : 'SEATS HELD - COMPLETE PAYMENT IN'),
+                          : (isUnder60s
+                              ? 'FINAL SECONDS - COMPLETE PAYMENT NOW'
+                              : 'SEATS HELD - COMPLETE PAYMENT IN'),
                       style: AppTheme.eyebrow(
                         fontSize: 11,
                         color: expired || isUnder60s ? AppTheme.coral : AppTheme.amber,
@@ -144,7 +213,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Error banner if last attempt failed or timed out
+            // Error banner if payment failed
             if (_lastError != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),
@@ -160,7 +229,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Expanded(
                       child: Text(
                         _lastError!,
-                        style: const TextStyle(color: AppTheme.coral, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: AppTheme.coral,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -200,7 +273,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           child: Text(
                             widget.order.status,
-                            style: AppTheme.monoTabular(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.inkSecondary),
+                            style: AppTheme.monoTabular(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.inkSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -209,19 +286,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: Divider(height: 1, color: AppTheme.borderSubtle),
                     ),
-                    const Text('SELECTED SEATS', style: TextStyle(fontSize: 11, color: AppTheme.inkMuted, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'SELECTED SEATS',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.inkMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       seatsText,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.inkPrimary),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.inkPrimary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total Payable:', style: TextStyle(fontSize: 14, color: AppTheme.inkSecondary)),
+                        const Text(
+                          'Total Payable:',
+                          style: TextStyle(fontSize: 14, color: AppTheme.inkSecondary),
+                        ),
                         Text(
-                          'MYR ${widget.order.totalAmount.toStringAsFixed(2)}',
+                          'RM ${widget.order.totalAmount.toStringAsFixed(2)}',
                           style: AppTheme.monoTabular(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -236,62 +327,58 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             const SizedBox(height: 24),
 
-            // UAT Simulator Gateway Console
+            // Malaysian Payment Methods
             Text(
-              'GATEWAY // SIMULATION CONSOLE',
+              'PAYMENT // METHOD',
               style: AppTheme.eyebrow(fontSize: 12, color: AppTheme.inkMuted),
             ),
             const SizedBox(height: 10),
+            _buildPaymentOption(
+              code: 'TNG',
+              title: "Touch 'n Go eWallet",
+              subtitle: 'Instant Malaysian eWallet payment',
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+            _buildPaymentOption(
+              code: 'FPX',
+              title: 'FPX Online Banking',
+              subtitle: 'Maybank2u, CIMB Clicks, Public Bank & more',
+              icon: Icons.account_balance_outlined,
+            ),
+            _buildPaymentOption(
+              code: 'CARD',
+              title: 'Credit / Debit Card',
+              subtitle: 'Visa & Mastercard',
+              icon: Icons.credit_card_outlined,
+            ),
+            const SizedBox(height: 10),
 
-            // Primary Succeeded Pay Button
+            // Clean Primary Pay Button
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.emerald,
                 foregroundColor: AppTheme.obsidianInk,
                 minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusInner),
+                ),
               ),
-              onPressed: (_paying || expired) ? null : () => _pay('SUCCEEDED'),
+              onPressed: (_paying || expired) ? null : _pay,
               child: _paying
                   ? const SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.obsidianInk),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppTheme.obsidianInk,
+                      ),
                     )
-                  : Text('Pay MYR ${widget.order.totalAmount.toStringAsFixed(2)} (SUCCEEDED)', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  : const Text(
+                      'Pay',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
             ),
-            const SizedBox(height: 12),
 
-            // Test Scenario Simulators (FAILED / TIMEOUT)
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.inkPrimary,
-                      side: const BorderSide(color: AppTheme.border, width: 1),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
-                    ),
-                    onPressed: (_paying || expired) ? null : () => _pay('FAILED'),
-                    child: const Text('Simulate FAILED', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.inkPrimary,
-                      side: const BorderSide(color: AppTheme.border, width: 1),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInner)),
-                    ),
-                    onPressed: (_paying || expired) ? null : () => _pay('TIMEOUT'),
-                    child: const Text('Simulate TIMEOUT', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                  ),
-                ),
-              ],
-            ),
             if (expired) ...[
               const SizedBox(height: 16),
               OutlinedButton(

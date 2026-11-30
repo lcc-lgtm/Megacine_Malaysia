@@ -211,7 +211,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'MYR ${o.totalAmount.toStringAsFixed(2)}',
+                                      'RM ${o.totalAmount.toStringAsFixed(2)}',
                                       style: AppTheme.monoTabular(fontWeight: FontWeight.w700, color: AppTheme.emerald, fontSize: 14),
                                     ),
                                   ],

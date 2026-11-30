@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:megacine_app/theme/app_theme.dart';
 import 'package:megacine_app/widgets/floating_glass_dock.dart';
@@ -113,7 +113,7 @@ void main() {
                               SizedBox(height: 8),
                               Text('Dune: Part Two', style: TextStyle(color: AppTheme.inkPrimary, fontSize: 18, fontWeight: FontWeight.bold)),
                               SizedBox(height: 4),
-                              Text('Hall 1 · Row A Seats 5-6', style: TextStyle(color: AppTheme.inkSecondary)),
+                              Text('Hall 1 Â· Row A Seats 5-6', style: TextStyle(color: AppTheme.inkSecondary)),
                             ],
                           ),
                         ),
@@ -129,7 +129,7 @@ void main() {
 
       expect(find.text('MEGA-2026-MY'), findsOneWidget);
       expect(find.text('Dune: Part Two'), findsOneWidget);
-      expect(find.text('Hall 1 · Row A Seats 5-6'), findsOneWidget);
+      expect(find.text('Hall 1 Â· Row A Seats 5-6'), findsOneWidget);
       expect(find.byType(CustomPaint), findsWidgets);
 
       await tester.pumpAndSettle();
@@ -225,7 +225,7 @@ void main() {
       );
 
       expect(find.text('Test Movie'), findsOneWidget);
-      expect(find.text('Megacine KLCC • Hall 1 - IMAX Laser'), findsOneWidget);
+      expect(find.text('Megacine KLCC â€¢ Hall 1 - IMAX Laser'), findsOneWidget);
       expect(find.text('S C R E E N'), findsOneWidget);
       expect(find.text('1'), findsWidgets);
       expect(find.text('2'), findsWidgets);
@@ -237,14 +237,14 @@ void main() {
 
       // Assert bottom bar reflects selection and price
       expect(find.text('1 / 6 seats selected'), findsOneWidget);
-      expect(find.text('MYR 20.00'), findsOneWidget);
+      expect(find.text('RM 20.00'), findsOneWidget);
 
       // Tap same seat A1 again to unselect
       await tester.tap(seat1Finder);
       await tester.pump();
 
       expect(find.text('0 / 6 seats selected'), findsOneWidget);
-      expect(find.text('MYR 0.00'), findsOneWidget);
+      expect(find.text('RM 0.00'), findsOneWidget);
     });
   });
 }

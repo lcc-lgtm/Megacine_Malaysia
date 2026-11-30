@@ -279,7 +279,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       children: [
                         const Text('Total Amount', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                         Text(
-                          'MYR ${order.totalAmount.toStringAsFixed(2)}',
+                          'RM ${order.totalAmount.toStringAsFixed(2)}',
                           style: AppTheme.monoTabular(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.emerald),
                         ),
                       ],

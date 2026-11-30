@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -132,7 +132,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Party Size (1–6):', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
+                  const Text('Party Size (1â€“6):', style: TextStyle(color: AppTheme.inkSecondary, fontSize: 13)),
                   DropdownButton<int>(
                     value: partySize,
                     dropdownColor: AppTheme.surface,
@@ -258,7 +258,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              '${widget.showtime.cinemaName} • ${widget.showtime.auditoriumName}',
+              '${widget.showtime.cinemaName} â€¢ ${widget.showtime.auditoriumName}',
               style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -608,7 +608,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'MYR ${_totalPrice.toStringAsFixed(2)}',
+                    'RM ${_totalPrice.toStringAsFixed(2)}',
                     style: AppTheme.monoTabular(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
